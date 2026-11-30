@@ -2,9 +2,9 @@
 using System.Collections.Generic;
 using System.Text;
 
-namespace ChessAppTesting.Records
+namespace ChessAppTesting.Structs
 {
-    public record MoveDelta(int Dx, int Dy)
+    public readonly record struct MoveDelta(int Dx, int Dy)
     {
         public static MoveDelta operator +(MoveDelta A, MoveDelta B)
             => new(A.Dx + B.Dx, A.Dy + B.Dy);
@@ -17,6 +17,9 @@ namespace ChessAppTesting.Records
 
         public static implicit operator MoveDelta((int x, int y) A)
             => new(A.x, A.y);
+
+        public static MoveDelta CalculateDelta(Position A, Position B)
+            => new(B.X - A.X, B.Y - A.Y);
 
         public bool IsDiagonal()
             => Math.Abs(Dx) == Math.Abs(Dy);

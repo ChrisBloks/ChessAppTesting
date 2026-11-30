@@ -1,4 +1,5 @@
 ﻿using ChessAppTesting.Records;
+using ChessAppTesting.Tools.interfaces;
 using System;
 using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;

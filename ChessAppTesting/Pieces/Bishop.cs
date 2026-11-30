@@ -1,5 +1,6 @@
 ﻿using ChessAppTesting.Enums;
 using ChessAppTesting.Records;
+using ChessAppTesting.Structs;
 using System;
 using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
@@ -24,14 +25,34 @@ namespace ChessAppTesting.Pieces
                 error = GameError.PieceNotAtMoveFromLocation;
                 return false;
             }
-            return IsDiagonalPathClear(move.ToDelta(), Position, ParentBoard, out error);
+            return IsLegalMove(move.ToDelta(), board, out error);
+        }
+
+        internal bool IsLegalMove(
+            MoveDelta moveDelta,
+            ChessBoard board,
+            out GameError error)
+        {
+            return IsDiagonalPathClear(moveDelta, Position, board, out error);
         }
 
         public override List<MoveDelta> GetLegalMoves(
             Position position,
             ChessBoard board)
         {
-            throw new NotImplementedException();
+            List<MoveDelta> legalMoves = new();
+            // Assumption: ChessBoard is a rectangle with each x,y position a valid square
+            for (int y = 0; y < board.max_y; y++)
+            {
+                for (int x = 0; x < board.max_x; x++)
+                {
+                    MoveDelta moveDelta = MoveDelta.CalculateDelta(position, (x, y));
+                    if (IsLegalMove(moveDelta, board, out _))
+                        legalMoves.Add(moveDelta);
+                }
+            }
+            return legalMoves;
+
         }
 
         private bool IsDiagonalPathClear(

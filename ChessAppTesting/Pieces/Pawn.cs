@@ -1,5 +1,6 @@
 ﻿using ChessAppTesting.Enums;
 using ChessAppTesting.Records;
+using ChessAppTesting.Structs;
 using System;
 using System.Collections.Generic;
 using System.ComponentModel;

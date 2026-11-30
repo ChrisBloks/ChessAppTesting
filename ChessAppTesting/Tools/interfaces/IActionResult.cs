@@ -4,7 +4,7 @@ using System.Collections.Generic;
 using System.Runtime.CompilerServices;
 using System.Text;
 
-namespace ChessAppTesting.Records
+namespace ChessAppTesting.Tools.interfaces
 {
     internal interface IActionResult
     {

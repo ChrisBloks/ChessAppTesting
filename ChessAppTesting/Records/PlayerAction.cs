@@ -1,4 +1,5 @@
 ﻿using ChessAppTesting.Pieces;
+using ChessAppTesting.Structs;
 using System;
 using System.Collections.Generic;
 using System.Text;

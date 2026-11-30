@@ -6,6 +6,7 @@ using ChessAppTesting.Pieces;
 using ChessAppTesting.Records;
 using ChessAppTesting.GUI;
 using static ChessAppTesting.Enums.GameErrorExtensions;
+using ChessAppTesting.Structs;
 
 namespace ChessAppTesting.Tests.BaseChessTests
 {

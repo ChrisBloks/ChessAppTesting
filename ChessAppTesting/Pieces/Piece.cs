@@ -6,6 +6,7 @@ using System.Diagnostics.CodeAnalysis;
 using System.Drawing;
 using System.Text;
 using ChessAppTesting.Records;
+using ChessAppTesting.Structs;
 
 namespace ChessAppTesting.Pieces
 {

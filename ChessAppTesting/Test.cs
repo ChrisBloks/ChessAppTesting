@@ -1,7 +1,7 @@
 ﻿using ChessAppTesting.Enums;
 using ChessAppTesting.GUI;
 using ChessAppTesting.Pieces;
-using ChessAppTesting.Records;
+using ChessAppTesting.Tools.interfaces;
 using System;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;

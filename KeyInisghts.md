@@ -31,7 +31,7 @@ After each overhaul I need to test if my game still works (it doesn't) and if it
 **Insight:** Setting up automated unit tests will allow me to quickly see if a change broke my game (it did) and if it did, they'll allow me to more quickly find and solve the bug[^3].
 
 **Fix:** Instal xUnit and set up a testing project for my game. 
-**
+
 
 
 [^1]: Error messages would be only around ~10-20 characters depending on level of detail.

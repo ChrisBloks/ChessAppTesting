@@ -8,6 +8,7 @@ using System.Runtime.InteropServices.Swift;
 using System.Text;
 using ChessAppTesting.Enums;
 using ChessAppTesting.Records;
+using ChessAppTesting.Structs;
 
 namespace ChessAppTesting
 {
@@ -265,10 +266,10 @@ namespace ChessAppTesting
         }
 
 
-        public bool TryGetPiecePosition(Piece piece, out Position? pos)
+        public bool TryGetPiecePosition(Piece piece, out Position pos)
             => TryGetPiecePosition(piece.ID, out pos);
 
-        public bool TryGetPiecePosition(PieceID id, out Position? pos)
+        public bool TryGetPiecePosition(PieceID id, out Position pos)
             => PieceLocations.TryGetValue(id, out pos);
 
         private void UpdatePiecePosition(Piece piece, Position? oldPos, Position newPos)
@@ -278,7 +279,7 @@ namespace ChessAppTesting
         {
             if(oldPos != null)
             {
-                ClearPieceAtPosition(oldPos);
+                ClearPieceAtPosition(oldPos.Value);
             }
             PieceLocations[ID] = newPos;
             SetPieceAtPosition(ID, newPos);

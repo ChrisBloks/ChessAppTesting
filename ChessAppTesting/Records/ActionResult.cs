@@ -1,4 +1,5 @@
 ﻿using ChessAppTesting.Enums;
+using ChessAppTesting.Tools.interfaces;
 using System;
 using System.Collections.Generic;
 using System.Text;

@@ -2,9 +2,9 @@
 using System.Collections.Generic;
 using System.Text;
 
-namespace ChessAppTesting.Records
+namespace ChessAppTesting.Structs
 {
-    public record Position(int X, int Y)
+    public readonly record struct Position(int X, int Y)
     {
         public static Position operator +(Position pos, MoveDelta d)
             => new(pos.X + d.Dx, pos.Y + d.Dy);
