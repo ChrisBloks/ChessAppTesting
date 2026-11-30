@@ -26,28 +26,28 @@ namespace ChessAppTesting
             else
             {
                 ConsoleGui gui = ConsoleGui.Instance;
+                SimulateGame(board, gui, 3, out _);
+                //// Display the chessboard
+                //List<string> test_moves = [
+                //    "move A2 A3",
+                //      "move D7 d5",
+                //    "move C2 C4",
+                //      "move D5 C4",
+                //    "move B2 B3",
+                //      "move E7 E5",
+                //    "move C1 B2",
+                //      "move C4 B3",
+                //    "move B2 E5",
 
-                // Display the chessboard
-                List<string> test_moves = [
-                    "move A2 A3",
-                      "move D7 d5",
-                    "move C2 C4",
-                      "move D5 C4",
-                    "move B2 B3",
-                      "move E7 E5",
-                    "move C1 B2",
-                      "move C4 B3",
-                    "move B2 E5",
-
-                    ];
-                SimulateGameDebug(
-                    board: board,
-                    moves: test_moves,
-                    error: out error
-                );
-                Console.WriteLine($"Error?: {error}");
-                Console.WriteLine("Press any key to continue...");
-                Console.ReadKey(false);
+                //    ];
+                //SimulateGameDebug(
+                //    board: board,
+                //    moves: test_moves,
+                //    error: out error
+                //);
+                //Console.WriteLine($"Error?: {error}");
+                //Console.WriteLine("Press any key to continue...");
+                //Console.ReadKey(false);
             }
 
         }

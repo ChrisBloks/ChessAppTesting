@@ -9,7 +9,7 @@ using ChessAppTesting.Records;
 namespace ChessAppTesting
 {
     // Class to handle loading the chessboard from a csv file
-    internal class BoardLoader
+    public class BoardLoader
     {
         public static bool TryLoadFromCSV(
             string csvFilePath,
@@ -30,7 +30,7 @@ namespace ChessAppTesting
                 return false;
             }
 
-            int max_x = 8;
+            int max_x = 8; //TODO: Make variable as input parameter
             int max_y = 8;
             int x;
             int y;

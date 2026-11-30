@@ -44,7 +44,7 @@ namespace ChessAppTesting.Pieces
             if (!parentBoard.TryAddPieceAtPosition(
                 piece: this,
                 position: position,
-                out _))
+                error: out _))
             {
                 throw new InvalidOperationException($"Failed to add piece {ID} to location {Position}");
             }
@@ -64,11 +64,12 @@ namespace ChessAppTesting.Pieces
 
         internal bool IsLegalMove(
             MoveDelta moveDelta,
-            out GameError error) =>
-            IsLegalMove(
+            out GameError error) 
+            => IsLegalMove(
                 new Move(Position, moveDelta),
                 ParentBoard,
                 out error);
+
         internal bool IsLegalMove(
             Move move,
             out GameError error)
