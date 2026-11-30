@@ -30,12 +30,12 @@ namespace ChessAppTesting
         private Square[,] Board { get; set; }
 
         // Game logic information
-        public (PieceID, Move) LastMove { get; set; } = (PieceID.Empty, ((0, 0), (0, 0)));
         public bool WhiteKingMayCastle { get; set; } = true;
         public bool BlackKingMayCastle { get; set; } = true;
 
-        private GameError lastError { get; set; } = GameError.None;
-        private Move lastMove { get; set; } = new Move(new Position(0, 0), new Position(0, 0));
+        private GameError LastError { get; set; } = GameError.None;
+        private Piece? LastPiece { get; set; } = null;
+        private Move LastMove { get; set; } = new Move(new Position(0, 0), new Position(0, 0));
 
         // == Constructors ==========================
         public ChessBoard(int max_x = 8, int max_y = 8)
@@ -107,13 +107,11 @@ namespace ChessAppTesting
             Move            move,
             out MoveResult  moveResult)
         {
-            lastMove = move;
-            lastError = GameError.None;
 
             if (!PositionInBoard(move.To))
             {
-                lastError = GameError.BoardPositionOutOfBounds;
-                moveResult = new(lastError, lastMove);
+                LastError = GameError.BoardPositionOutOfBounds;
+                moveResult = new(LastError, LastMove);
                 return false;
             }
 
@@ -141,7 +139,9 @@ namespace ChessAppTesting
                 piece: moving_piece,
                 oldPos: move.From,
                 newPos: move.To);
-            moveResult = new(lastError, lastMove);
+            LastMove = move;
+            LastError = GameError.None;
+            moveResult = new(LastError, LastMove);
             return true;
         }
 
@@ -247,7 +247,7 @@ namespace ChessAppTesting
         {
             if (!PositionInBoard(position))
             {
-                lastError = GameError.BoardPositionOutOfBounds;
+                LastError = GameError.BoardPositionOutOfBounds;
                 return false;
             }
             return IsPositionOccupiedUnchecked(position);
@@ -265,13 +265,15 @@ namespace ChessAppTesting
         }
 
 
-        public bool TryGetPiecePosition(Piece piece, out Position pos)
+        public bool TryGetPiecePosition(Piece piece, out Position? pos)
             => TryGetPiecePosition(piece.ID, out pos);
-        public bool TryGetPiecePosition(PieceID id, out Position pos)
+
+        public bool TryGetPiecePosition(PieceID id, out Position? pos)
             => PieceLocations.TryGetValue(id, out pos);
 
         private void UpdatePiecePosition(Piece piece, Position? oldPos, Position newPos)
             => UpdatePiecePosition(piece.ID, oldPos, newPos);
+
         private void UpdatePiecePosition(PieceID ID, Position? oldPos, Position newPos)
         {
             if(oldPos != null)
