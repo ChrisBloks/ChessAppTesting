@@ -42,9 +42,9 @@ namespace ChessAppTesting.Pieces
         {
             List<MoveDelta> legalMoves = new();
             // Assumption: ChessBoard is a rectangle with each x,y position a valid square
-            for (int y = 0; y < board.max_y; y++)
+            for (int y = 0; y < board.height; y++)
             {
-                for (int x = 0; x < board.max_x; x++)
+                for (int x = 0; x < board.width; x++)
                 {
                     MoveDelta moveDelta = MoveDelta.CalculateDelta(position, (x, y));
                     if (IsLegalMove(moveDelta, board, out _))

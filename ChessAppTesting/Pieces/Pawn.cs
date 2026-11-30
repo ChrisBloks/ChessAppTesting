@@ -142,8 +142,8 @@ namespace ChessAppTesting.Pieces
                     position.Y == 1 ||
                     position.Y == 0,
                 TeamColor.Black =>
-                    position.Y == (board.max_y - 1) ||
-                    position.Y == (board.max_y - 2),
+                    position.Y == (board.height - 1) ||
+                    position.Y == (board.height - 2),
                 _ => false
             };
         }

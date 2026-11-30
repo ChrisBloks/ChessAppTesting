@@ -31,9 +31,9 @@ namespace ChessAppTesting.GUI
         // ========================================
         public void DisplayBoard(ChessBoard chessBoard)
         {
-            for (int y = chessBoard.max_y - 1; y >= 0; y--)
+            for (int y = chessBoard.height - 1; y >= 0; y--)
             {
-                for (int x = 0; x < chessBoard.max_x; x++)
+                for (int x = 0; x < chessBoard.width; x++)
                 {
                     bool isLightSquare = (x + y) % 2 == 0;
                     ConsoleColor bg_color = isLightSquare ? ConsoleColor.Gray : ConsoleColor.DarkGray;

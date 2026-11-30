@@ -29,11 +29,11 @@ namespace ChessAppTesting.GUI
         {
             // At the top  of the Board, print the column name
             Console.WriteLine("    A  B  C  D  E  F  G  H ");
-            for (int y = chessBoard.max_y - 1; y >= 0; y--)
+            for (int y = chessBoard.height - 1; y >= 0; y--)
             {
                 // At the start of the Board print the row number
                 Console.Write($" {y + 1} ");
-                for (int x = 0; x < chessBoard.max_x; x++)
+                for (int x = 0; x < chessBoard.width; x++)
                 {
                     bool isLightSquare = (x + y) % 2 == 0;
                     ConsoleColor bg_color = isLightSquare ? ConsoleColor.Gray : ConsoleColor.DarkGray;

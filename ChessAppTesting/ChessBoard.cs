@@ -26,8 +26,8 @@ namespace ChessAppTesting
         
 
         // Squares
-        public int max_x;
-        public int max_y;
+        public int width;
+        public int height;
         private Square[,] Board { get; set; }
 
         // Game logic information
@@ -41,13 +41,13 @@ namespace ChessAppTesting
         // == Constructors ==========================
         public ChessBoard(int max_x = 8, int max_y = 8)
         {
-            this.max_x = max_x;
-            this.max_y = max_y;
-            Board = new Square[this.max_x, this.max_y];
+            this.width = max_x;
+            this.height = max_y;
+            Board = new Square[this.width, this.height];
 
-            for (int x = 0; x < this.max_x; x++)
+            for (int x = 0; x < this.width; x++)
             {
-                for (int y = 0; y < this.max_y; y++)
+                for (int y = 0; y < this.height; y++)
                 {
                     Board[x, y] = new Square
                     {
@@ -237,9 +237,9 @@ namespace ChessAppTesting
 
         public bool PositionInBoard(Position position)
             => position.X >= 0 &&
-                position.X < max_x &&
+                position.X < width &&
                 position.Y >= 0 &&
-                position.Y < max_y;
+                position.Y < height;
 
         public bool IsPositionOccupied(int x, int y)
             => IsPositionOccupied(new Position(x, y));
