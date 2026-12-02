@@ -7,6 +7,7 @@ using System.Drawing;
 using System.Text;
 using ChessAppTesting.Records;
 using ChessAppTesting.Structs;
+using ChessAppTesting.MoveSets;
 
 namespace ChessAppTesting.Pieces
 {
@@ -22,13 +23,14 @@ namespace ChessAppTesting.Pieces
         
 
         // == Properties ============================
-        public required ChessBoard ParentBoard { get; set; }
-        public required PieceID ID { get; set; }
-        public required TeamColor Color { get; set; }
-        public required PieceType Type { get; set; } = PieceType.None;
+        public ChessBoard ParentBoard { get; }
+        public PieceID ID { get; }
+        public TeamColor Color { get; }
+        public PieceType Type { get; } 
         public Position Position => ParentBoard.GetPiecePosition(ID);
 
-        //private List<(int dx, int dy)> LegalMoves { get; set; } = new();
+        // == Game Logic ============================
+        public List<IMoveSet> PieceMoveSets { get; init; }
 
         // == Constructors ==========================
         [SetsRequiredMembers]
@@ -36,6 +38,7 @@ namespace ChessAppTesting.Pieces
             ChessBoard parentBoard,
             TeamColor color,
             PieceType pieceType,
+            List<IMoveSet> moveSets,
             Position position)
         {
             ID = new PieceID(color, pieceType, PieceCount);
@@ -47,57 +50,52 @@ namespace ChessAppTesting.Pieces
                 position: position,
                 error: out _))
             {
-                throw new InvalidOperationException($"Failed to add piece {ID} to location {Position}");
+                throw new InvalidOperationException($"Failed to add piece {ID} to location {position}");
             }
+            PieceMoveSets = moveSets;
             PieceCount++;
         }
 
         // == Methods ===============================
-
+        // For handling actual moves on the current board
         internal bool IsLegalMove(
-            Position from,
-            Position to,
-            out GameError error) 
-            => IsLegalMove(
-                new Move(from, to),
-                ParentBoard,
-                out error);
-
-        internal bool IsLegalMove(
-            MoveDelta moveDelta,
-            out GameError error) 
-            => IsLegalMove(
-                new Move(Position, moveDelta),
-                ParentBoard,
-                out error);
-
-        internal bool IsLegalMove(
-            Move move,
+            Position destination,
             out GameError error)
             => IsLegalMove(
-                move: move,
+                move: (Position, destination),
                 board: ParentBoard,
                 error: out error);
 
-        internal abstract bool IsLegalMove(
+        // For handling hypothetical moves on virtual boards 
+        internal bool IsLegalMove(
             Move move,
             ChessBoard board,
-            out GameError error);
-        
-        public List<MoveDelta> GetLegalMoves() 
+            out GameError error)
+        {
+            foreach(IMoveSet moveSet in PieceMoveSets)
+                if (moveSet.IsLegalMove(this, move, board, out error))
+                    return true;
+
+            error = GameError.InvalidMoveForThisPiece;
+            return false;
+        }
+
+        // ===================================
+        public List<Position> GetLegalMoves() 
             => GetLegalMoves(
                 Position,
                 ParentBoard);
 
-        public List<MoveDelta> GetLegalMoves(ChessBoard board) 
-            => GetLegalMoves(
-                Position,
-                board);
-
-        public abstract List<MoveDelta> GetLegalMoves(
+        public List<Position> GetLegalMoves(
             Position position,
-            ChessBoard board);
+            ChessBoard board)
+        {
+            return [.. PieceMoveSets
+                    .ConvertAll(moveSet => moveSet.GetLegalMoves(this, position, board))
+                    .SelectMany(moves => moves)];
+        }
 
+        // ===================================
         public bool TryRegularMove(
             MoveDelta moveDelta,
             out MoveResult result)

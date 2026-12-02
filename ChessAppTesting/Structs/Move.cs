@@ -1,12 +1,11 @@
-﻿using ChessAppTesting.Structs;
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Security.Cryptography;
 using System.Text;
 
-namespace ChessAppTesting.Records
+namespace ChessAppTesting.Structs
 {
-    public record Move(Position From, Position To)
+    public readonly record struct Move(Position From, Position To)
     {
         public Move(Position from, MoveDelta delta)
             : this(from, new Position(from.X + delta.Dx, from.Y + delta.Dy))

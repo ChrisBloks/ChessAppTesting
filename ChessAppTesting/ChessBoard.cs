@@ -60,7 +60,7 @@ namespace ChessAppTesting
         // == Methods ===============================
 
         public bool TryGetWhiteMoves(
-            out List<(PieceID, MoveDelta)> legalMoves,
+            out List<(PieceID, Move)> legalMoves,
             out GameError error)
         {
             return TryGetLegalMoves(
@@ -70,7 +70,7 @@ namespace ChessAppTesting
         }
 
         public bool TryGetBlackMoves(
-            out List<(PieceID, MoveDelta)> legalMoves,
+            out List<(PieceID, Move)> legalMoves,
             out GameError error)
         {
             return TryGetLegalMoves(
@@ -81,7 +81,7 @@ namespace ChessAppTesting
 
         public bool TryGetLegalMoves(
             List<PieceID> pieces,
-            out List<(PieceID, MoveDelta)> legalMoves,
+            out List<(PieceID, Move)> legalMoves,
             out GameError error)
         {
             legalMoves = new();
@@ -95,9 +95,10 @@ namespace ChessAppTesting
                     error = GameError.BoardCannotFindPieceID;
                     continue;
                 }
-                foreach (MoveDelta move in piece.GetLegalMoves(this))
+                Position startPos = piece.Position;
+                foreach (Position targetPosition in piece.GetLegalMoves())
                 {
-                    legalMoves.Add((pieceID, move));
+                    legalMoves.Add((pieceID, (startPos, targetPosition)));
                 }
             }
             return error == GameError.None;
@@ -299,6 +300,12 @@ namespace ChessAppTesting
         private void SetPieceAtPosition(Piece piece, Position position)
             => Board[position.X, position.Y].SetPiece(piece.ID);
 
+        public bool IsValidEmptyPosition(Position pos)
+        {
+            if (!PositionInBoard(pos))
+                return false;
+            return !IsPositionOccupiedUnchecked(pos);
+        }
     }
 
 

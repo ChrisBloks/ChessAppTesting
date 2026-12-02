@@ -70,7 +70,7 @@ namespace ChessAppTesting
             }
 
             // See if the To location is a valid move-to
-            if (!selectedPiece.IsLegalMove(moveAction.Move, out error))
+            if (!selectedPiece.IsLegalMove(moveAction.Move.To, out error))
             {
                 result = new MoveResult(error, moveAction);
                 return false;
