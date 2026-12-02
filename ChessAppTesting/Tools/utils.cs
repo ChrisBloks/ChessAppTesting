@@ -1,6 +1,8 @@
 ﻿using ChessAppTesting.Enums;
+using ChessAppTesting.Structs;
 using System;
 using System.Collections.Generic;
+using System.ComponentModel;
 using System.Text;
 
 namespace ChessAppTesting.Tools
@@ -76,6 +78,20 @@ namespace ChessAppTesting.Tools
                 return false;
             }
             return true;
+        }
+
+        public static int GCD(MoveDelta moveDelta)
+            => GCD(moveDelta.Dx, moveDelta.Dy);
+
+        public static int GCD(int a, int b)
+        {
+            a = Math.Abs(a);
+            b = Math.Abs(b);
+
+            while (b != 0)
+                (a, b) = (b, a % b);
+
+            return a;
         }
     }
 }
