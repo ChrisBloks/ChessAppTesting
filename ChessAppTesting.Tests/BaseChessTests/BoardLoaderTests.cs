@@ -85,5 +85,32 @@ namespace ChessAppTesting.Tests.BaseChessTests
                     out string error),
                 error);
         }
+
+        [Fact]
+        public void BoardLoader_CanPlaceBishops()
+        {
+            string file = BoardLoaderHelper.PathFor("PlaceBishops.csv");
+
+            Assert.True(
+                BoardLoader.TryLoadFromCSV(
+                    csvFilePath: file,
+                    out _,
+                    out string error),
+                error);
+        }
+
+        [Fact]
+        public void BoardLoader_CanPlaceRooks()
+        {
+            string file = BoardLoaderHelper.PathFor("PlaceBishops.csv");
+
+            Assert.True(
+                BoardLoader.TryLoadFromCSV(
+                    csvFilePath: file,
+                    out _,
+                    out string error),
+                error);
+        }
     }
 }
+

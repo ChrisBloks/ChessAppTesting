@@ -293,7 +293,6 @@ namespace ChessAppTesting.Tests.BaseChessTests
                 GameErrorExtensions.ToString(error));
             Assert.Equal(bishop, mysteryPiece);
             Assert.Single(board.Pieces);
-
         }
 
         [Fact]

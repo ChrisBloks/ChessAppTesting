@@ -20,5 +20,7 @@ namespace ChessAppTesting.MoveSets
         public static readonly IMoveSet BlackPawn = new PawnMoveSet(TeamColor.Black);
         public static readonly IMoveSet Bishop = new SimpleSlidingMoveSet(
             [(1,1), (1, -1), (-1, -1), (-1, 1)]);
+        public static readonly IMoveSet Rook = new SimpleSlidingMoveSet(
+            [(0, 1), (1, 0), (0, -1), (-1, 0)]);
     }
 }
