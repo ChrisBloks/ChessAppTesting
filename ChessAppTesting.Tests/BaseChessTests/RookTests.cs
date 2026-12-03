@@ -357,5 +357,4 @@ namespace ChessAppTesting.Tests.BaseChessTests
             Assert.Equal(3, board.Pieces.Count);
         }
     }
-
 }

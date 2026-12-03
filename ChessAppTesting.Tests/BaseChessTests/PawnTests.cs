@@ -1,6 +1,7 @@
 ﻿using ChessAppTesting.Enums;
 using ChessAppTesting.Pieces;
 using ChessAppTesting.Records;
+using ChessAppTesting.Structs;
 using System;
 using System.Collections.Generic;
 using System.Text;
@@ -264,6 +265,54 @@ namespace ChessAppTesting.Tests.BaseChessTests
                     error: out error),
                 GameErrorExtensions.ToString(error));
             Assert.Equal(other_pawn, mystery_piece);
+        }
+
+        // ========================================
+        // Getting all legal moves
+        // ========================================
+
+        public static TheoryData<Position, Position[], Position[]> WhitePawnCases => new()
+        {
+            {(0,1), [(1,2)], [(0,2), (0,3), (1,2)] },
+            {(0,2), [(1,3)], [(0,3), (1,3)] },
+            {(7,1), [(7,3), (6,2)], [(7,2), (6,2)] },
+            {(4,7), [], [] },
+            {(4,1), [(5,1)], [(4,2), (4,3)] }
+        };
+
+        [Theory]
+        [MemberData(nameof(WhitePawnCases))]
+        public void WhitePawn_GetsAllLegalMoves(Position startPos, Position[] enemyPiecePositions, Position[] ExpectedMoveToPositions)
+        {
+            ChessBoard board = new ChessBoard(8, 8);
+            Pawn pawn = new Pawn(board, TeamColor.White, startPos);
+
+            foreach (Position pos in enemyPiecePositions) 
+                _ = new Pawn(board, TeamColor.Black, pos);
+
+            Assert.Equivalent(ExpectedMoveToPositions, pawn.GetLegalMoves());
+        }
+
+        public static TheoryData<Position, Position[], Position[]> BlackPawnCases => new()
+        {
+            {(0,7), [(1,6)], [(0,6), (0,5), (1,6)] },
+            {(0,6), [(1,5)], [(0,5), (1,5)] },
+            {(7,7), [(7,5), (6,6)], [(7,6), (6,6)] },
+            {(4,0), [], [] },
+            {(4,7), [(5,7)], [(4,6), (4,5)] }
+        };
+
+        [Theory]
+        [MemberData(nameof(BlackPawnCases))]
+        public void BlackPawn_GetsAllLegalMoves(Position startPos, Position[] enemyPiecePositions, Position[] ExpectedMoveToPositions)
+        {
+            ChessBoard board = new ChessBoard(8, 8);
+            Pawn pawn = new Pawn(board, TeamColor.Black, startPos);
+
+            foreach (Position pos in enemyPiecePositions)
+                _ = new Pawn(board, TeamColor.White, pos);
+
+            Assert.Equivalent(ExpectedMoveToPositions, pawn.GetLegalMoves());
         }
     }
 }
