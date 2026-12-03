@@ -222,6 +222,29 @@ namespace ChessAppTesting
             return pieceID != PieceID.Empty;
         }
 
+        public bool TryGetPieceAtPositionUnchecked(
+            Position position,
+            [NotNullWhen(true)] out Piece? piece,
+            out GameError error)
+        {
+            if (!TryGetPieceIDAtPositionUnchecked(position, out PieceID pieceID, out error))
+            {
+                piece = null;
+                return false;
+            }
+            return TryGetPieceByID(pieceID, out piece, out error);
+        }
+
+        public bool TryGetPieceIDAtPositionUnchecked(
+            Position position,
+            out PieceID pieceID,
+            out GameError error)
+        {
+            pieceID = GetPieceIDAtPosition(position);
+            error = GameError.None;
+            return pieceID != PieceID.Empty;
+        }
+
         public bool TryGetPieceByID(
             PieceID pieceID,
             [NotNullWhen(true)] out Piece? piece,
