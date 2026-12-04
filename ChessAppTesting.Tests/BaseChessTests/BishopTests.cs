@@ -356,7 +356,38 @@ namespace ChessAppTesting.Tests.BaseChessTests
                 GameErrorExtensions.ToString(error));
             Assert.Equal(bishop, mysteryPiece);
             Assert.Equal(3, board.Pieces.Count);
-
         }
+
+        // ========================================
+        // Getting all legal moves
+        // ========================================
+        public static TheoryData<Position, Position[], Position[], Position[]> WhiteBishopCases => new()
+        {
+            {(3,3),
+            [(5,1)],
+            [(1,5), (4,4), (3,1)],
+            [(2,4), (1,5), (4,4), (4,2), (2,2), (1,1), (0,0)]}
+        };
+
+        [Theory]
+        [MemberData(nameof(WhiteBishopCases))]
+        public void WhiteBishop_GetsAllLegalMoves(
+            Position startPos,
+            Position[] friendlyPiecePositions,
+            Position[] enemyPiecePositions,
+            Position[] ExpectedMoveToPositions)
+        {
+            ChessBoard board = new ChessBoard(8, 8);
+            Bishop bishop = new Bishop(board, TeamColor.White, startPos);
+
+            foreach (Position pos in friendlyPiecePositions)
+                _ = new Pawn(board, TeamColor.White, pos);
+
+            foreach (Position pos in enemyPiecePositions)
+                _ = new Pawn(board, TeamColor.Black, pos);
+
+            Assert.Equivalent(ExpectedMoveToPositions, bishop.GetLegalMoves());
+        }
+
     }
 }

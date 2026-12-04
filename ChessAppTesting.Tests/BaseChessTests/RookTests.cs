@@ -356,5 +356,36 @@ namespace ChessAppTesting.Tests.BaseChessTests
             Assert.Equal(rook, mysteryPiece);
             Assert.Equal(3, board.Pieces.Count);
         }
+
+        // ========================================
+        // Getting all legal moves
+        // ========================================
+        public static TheoryData<Position, Position[], Position[], Position[]> WhiteRookCases => new()
+        {
+            {(3,3),
+            [(3,6)],
+            [(4,3), (3,1), (2,4)],
+            [(0,3), (1,3), (2,3), (3,4), (3,5), (4,3), (3,2), (3,1)]}
+        };
+
+        [Theory]
+        [MemberData(nameof(WhiteRookCases))]
+        public void WhiteBishop_GetsAllLegalMoves(
+            Position startPos,
+            Position[] friendlyPiecePositions,
+            Position[] enemyPiecePositions,
+            Position[] ExpectedMoveToPositions)
+        {
+            ChessBoard board = new ChessBoard(8, 8);
+            Rook rook = new Rook(board, TeamColor.White, startPos);
+
+            foreach (Position pos in friendlyPiecePositions)
+                _ = new Pawn(board, TeamColor.White, pos);
+
+            foreach (Position pos in enemyPiecePositions)
+                _ = new Pawn(board, TeamColor.Black, pos);
+
+            Assert.Equivalent(ExpectedMoveToPositions, rook.GetLegalMoves());
+        }
     }
 }

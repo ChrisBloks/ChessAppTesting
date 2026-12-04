@@ -72,11 +72,11 @@ namespace ChessAppTesting.Pieces
             ChessBoard board,
             out GameError error)
         {
+            error = GameError.None;
             foreach(IMoveSet moveSet in PieceMoveSets)
                 if (moveSet.IsLegalMove(this, move, board, out error))
                     return true;
 
-            error = GameError.InvalidMoveForThisPiece;
             return false;
         }
 

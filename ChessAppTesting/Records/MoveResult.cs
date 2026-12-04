@@ -20,6 +20,7 @@ namespace ChessAppTesting.Records
             GameError.MoveOutOfBounds => $"{Move.To} is off the board.",
             GameError.MoveBlockedByPiece => $"{Move.To} is occupied by a piece.",
             GameError.MovePathBlocked => $"Path from {Move.From} to {Move.To} is blocked by a piece!",
+            GameError.InvalidMoveForThisPiece => $"{Move.To} is invalid for this piece.",
             _ => base.Message,
         };
 
