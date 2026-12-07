@@ -111,6 +111,19 @@ namespace ChessAppTesting.Tests.BaseChessTests
                     out string error),
                 error);
         }
+
+        [Fact]
+        public void BoardLoader_CanPlaceKnights()
+        {
+            string file = BoardLoaderHelper.PathFor("PlaceKnights.csv");
+
+            Assert.True(
+                BoardLoader.TryLoadFromCSV(
+                    csvFilePath: file,
+                    out _,
+                    out string error),
+                error);
+        }
     }
 }
 

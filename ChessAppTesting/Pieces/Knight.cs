@@ -15,7 +15,7 @@ namespace ChessAppTesting.Pieces
             ChessBoard board,
             TeamColor teamColor,
             Position position)
-            : base(board, teamColor, PieceType.Pawn, [MoveSetInstances.Knight], position)
+            : base(board, teamColor, PieceType.Knight, [MoveSetInstances.Knight], position)
         {
 
         }

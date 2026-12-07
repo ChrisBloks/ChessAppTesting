@@ -112,6 +112,10 @@ namespace ChessAppTesting
                     board,
                     color,
                     (x,y)),
+                "N" => new Knight(
+                    board,
+                    color,
+                    (x,y)),
                 // Add other piece types here as needed
                 _ => throw new ArgumentException($"Unknown piece type: {pieceType}")
             };
