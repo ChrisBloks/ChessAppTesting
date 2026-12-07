@@ -24,5 +24,7 @@ namespace ChessAppTesting.MoveSets
             [(0, 1), (1, 0), (0, -1), (-1, 0)]);
         public static readonly IMoveSet Knight = new SimpleSteppingMoveSet(
             [(-1, 2), (1, 2), (2, 1), (2, -1), (-1, -2), (1, -2), (-2, 1), (-2, -1)]);
+        public static readonly IMoveSet Queen = new SimpleSlidingMoveSet(
+            [(1, 1), (1, -1), (-1, -1), (-1, 1), (0, 1), (1, 0), (0, -1), (-1, 0)]);
     }
 }

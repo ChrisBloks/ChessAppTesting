@@ -1,0 +1,21 @@
+﻿using ChessAppTesting.Enums;
+using ChessAppTesting.MoveSets;
+using ChessAppTesting.Structs;
+using System;
+using System.Collections.Generic;
+using System.Diagnostics.CodeAnalysis;
+using System.Text;
+
+namespace ChessAppTesting.Pieces
+{
+    public class Queen : Piece
+    {
+        [SetsRequiredMembers]
+        public Queen(
+            ChessBoard board,
+            TeamColor teamColor,
+            Position position)
+            : base(board, teamColor, PieceType.Queen, [MoveSetInstances.Queen], position)
+        { }
+    }
+}

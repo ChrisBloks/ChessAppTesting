@@ -13,7 +13,7 @@ namespace ChessAppTesting.Tests.BaseChessTests
     public class RookTests
     {
         [Fact]
-        public void Bishop_IsAddedToBoard()
+        public void Rook_IsAddedToBoard()
         {
             ChessBoard board = new ChessBoard(2, 2);
             var rook = new Rook(
@@ -370,7 +370,7 @@ namespace ChessAppTesting.Tests.BaseChessTests
 
         [Theory]
         [MemberData(nameof(WhiteRookCases))]
-        public void WhiteBishop_GetsAllLegalMoves(
+        public void WhiteRook_GetsAllLegalMoves(
             Position startPos,
             Position[] friendlyPiecePositions,
             Position[] enemyPiecePositions,

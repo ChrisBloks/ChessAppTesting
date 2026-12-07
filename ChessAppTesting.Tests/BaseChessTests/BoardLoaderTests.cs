@@ -124,6 +124,19 @@ namespace ChessAppTesting.Tests.BaseChessTests
                     out string error),
                 error);
         }
+
+        [Fact]
+        public void BoardLoader_CanPlaceQueens()
+        {
+            string file = BoardLoaderHelper.PathFor("PlaceQueens.csv");
+
+            Assert.True(
+                BoardLoader.TryLoadFromCSV(
+                    csvFilePath: file,
+                    out _,
+                    out string error),
+                error);
+        }
     }
 }
 
