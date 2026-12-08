@@ -5,6 +5,7 @@ using System.Text;
 using System.Diagnostics.CodeAnalysis;
 using ChessAppTesting.Enums;
 using ChessAppTesting.Records;
+using ChessAppTesting.ChessBoards;
 
 namespace ChessAppTesting
 {
@@ -13,7 +14,7 @@ namespace ChessAppTesting
     {
         public static bool TryLoadFromCSV(
             string csvFilePath,
-            [NotNullWhen(true)] out ChessBoard? board,
+            [NotNullWhen(true)] out BaseChessBoard? board,
             out string error)
         {
 
@@ -34,7 +35,7 @@ namespace ChessAppTesting
             int max_y = 8;
             int x;
             int y;
-            board = new ChessBoard(max_x, max_y);
+            board = new BaseChessBoard(max_x, max_y);
             error = string.Empty;
             // Skip the header line and process each piece
             for (int i = 1; i < lines.Length; i++)
@@ -81,7 +82,7 @@ namespace ChessAppTesting
             return true;
         }
 
-        public static Piece CreatePiece(ChessBoard board, string colour, string pieceType, int x, int y)
+        public static Piece CreatePiece(BaseChessBoard board, string colour, string pieceType, int x, int y)
         {
             if (colour is not "W" and not "B")
             {

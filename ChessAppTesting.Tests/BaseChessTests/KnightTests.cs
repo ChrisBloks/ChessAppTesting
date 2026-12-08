@@ -5,6 +5,7 @@ using ChessAppTesting.Records;
 using System;
 using System.Collections.Generic;
 using System.Text;
+using ChessAppTesting.ChessBoards;
 
 namespace ChessAppTesting.Tests.BaseChessTests
 {
@@ -14,7 +15,7 @@ namespace ChessAppTesting.Tests.BaseChessTests
         public void WhiteKnight_isAddedToBoard()
         {
             GameError error;
-            ChessBoard board = new ChessBoard(4, 4);
+            BaseChessBoard board = new BaseChessBoard(4, 4);
             var knight = new Knight(board, TeamColor.White, (0, 0));
 
             Assert.True(
@@ -43,7 +44,7 @@ namespace ChessAppTesting.Tests.BaseChessTests
         public void WhiteKnight_CanMoveAround(int dx, int dy)
         {
             MoveResult result;
-            ChessBoard board = new ChessBoard(5, 5);
+            BaseChessBoard board = new BaseChessBoard(5, 5);
             var knight = new Knight(board, TeamColor.White, (2, 2));
 
             Assert.True(
@@ -68,7 +69,7 @@ namespace ChessAppTesting.Tests.BaseChessTests
         public void WhiteKnight_CannotDoIllegalMoves(int dx, int dy)
         {
             MoveResult result;
-            ChessBoard board = new ChessBoard(7, 7);
+            BaseChessBoard board = new BaseChessBoard(7, 7);
             var knight = new Knight(board, TeamColor.White, (3, 3));
 
             Assert.False(
@@ -80,7 +81,7 @@ namespace ChessAppTesting.Tests.BaseChessTests
         public void WhiteKnight_CanTakeEnemyPieces()
         {
             MoveResult result;
-            ChessBoard board = new ChessBoard(3, 3);
+            BaseChessBoard board = new BaseChessBoard(3, 3);
             var knight = new Knight(board, TeamColor.White, (0, 0));
 
             Position[] enemyPiecePositions = [(1, 2), (2, 0), (0, 1)];
@@ -99,7 +100,7 @@ namespace ChessAppTesting.Tests.BaseChessTests
         public void WhiteKnight_CannotTakeOwnPieces()
         {
             MoveResult result;
-            ChessBoard board = new ChessBoard(3, 3);
+            BaseChessBoard board = new BaseChessBoard(3, 3);
             var knight = new Knight(board, TeamColor.White, (0, 0));
 
             Position[] enemyPiecePositions = [(1, 2), (2, 1)];

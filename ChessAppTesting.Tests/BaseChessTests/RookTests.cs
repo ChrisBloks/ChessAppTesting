@@ -1,4 +1,5 @@
-﻿using ChessAppTesting.Enums;
+﻿using ChessAppTesting.ChessBoards;
+using ChessAppTesting.Enums;
 using ChessAppTesting.GUI;
 using ChessAppTesting.Pieces;
 using ChessAppTesting.Records;
@@ -15,7 +16,7 @@ namespace ChessAppTesting.Tests.BaseChessTests
         [Fact]
         public void Rook_IsAddedToBoard()
         {
-            ChessBoard board = new ChessBoard(2, 2);
+            BaseChessBoard board = new BaseChessBoard(2, 2);
             var rook = new Rook(
                 board: board,
                 teamColor: TeamColor.White,
@@ -37,7 +38,7 @@ namespace ChessAppTesting.Tests.BaseChessTests
             MoveDelta moveDelta;
             Piece? mysteryPiece;
 
-            ChessBoard board = new ChessBoard(5, 5);
+            BaseChessBoard board = new BaseChessBoard(5, 5);
             var rook = new Rook(
                 board: board,
                 teamColor: TeamColor.White,
@@ -109,7 +110,7 @@ namespace ChessAppTesting.Tests.BaseChessTests
         {
             MoveDelta moveDelta;
 
-            ChessBoard board = new ChessBoard(5, 5);
+            BaseChessBoard board = new BaseChessBoard(5, 5);
             var rook = new Rook(
                 board: board,
                 teamColor: TeamColor.White,
@@ -149,7 +150,7 @@ namespace ChessAppTesting.Tests.BaseChessTests
             MoveDelta moveDelta;
             Piece? mysteryPiece;
 
-            ChessBoard board = new ChessBoard(7, 7);
+            BaseChessBoard board = new BaseChessBoard(7, 7);
             var rook = new Rook(
                 board: board,
                 teamColor: TeamColor.White,
@@ -239,7 +240,7 @@ namespace ChessAppTesting.Tests.BaseChessTests
             MoveDelta moveDelta;
             Piece? mysteryPiece;
 
-            ChessBoard board = new ChessBoard(5, 5);
+            BaseChessBoard board = new BaseChessBoard(5, 5);
             var rook = new Rook(
                 board: board,
                 teamColor: TeamColor.White,
@@ -302,7 +303,7 @@ namespace ChessAppTesting.Tests.BaseChessTests
             MoveDelta moveDelta;
             Piece? mysteryPiece;
 
-            ChessBoard board = new ChessBoard(5, 5);
+            BaseChessBoard board = new BaseChessBoard(5, 5);
             var rook = new Rook(
                 board: board,
                 teamColor: TeamColor.White,
@@ -376,7 +377,7 @@ namespace ChessAppTesting.Tests.BaseChessTests
             Position[] enemyPiecePositions,
             Position[] ExpectedMoveToPositions)
         {
-            ChessBoard board = new ChessBoard(8, 8);
+            BaseChessBoard board = new BaseChessBoard(8, 8);
             Rook rook = new Rook(board, TeamColor.White, startPos);
 
             foreach (Position pos in friendlyPiecePositions)

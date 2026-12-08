@@ -1,4 +1,5 @@
-﻿using ChessAppTesting.Enums;
+﻿using ChessAppTesting.ChessBoards;
+using ChessAppTesting.Enums;
 using ChessAppTesting.Pieces;
 using ChessAppTesting.Structs;
 using ChessAppTesting.Tools;
@@ -22,12 +23,41 @@ namespace ChessAppTesting.MoveSets
 
             _directions = (MoveDelta[])directions.Clone();
         }
-        
+
+        public List<Position> GetLegalAttacks(
+            Piece piece, 
+            Position pos, 
+            BaseChessBoard board)
+        {
+            List<Position> legalMoves = [];
+            int maxDist = Math.Max(board.width, board.height);
+
+            foreach (MoveDelta dir in _directions)
+            {
+                for (int dist = 1; dist < maxDist; dist++)
+                {
+                    Position targetPosition = pos + dir * dist;
+
+                    if (!board.PositionInBoard(targetPosition))
+                    {
+                        break;
+                    }
+
+                    if (board.IsPositionOccupied(targetPosition))
+                    {
+                        legalMoves.Add(targetPosition);
+                        break;
+                    }
+                    legalMoves.Add(targetPosition);
+                }
+            }
+            return legalMoves;
+        }
 
         public List<Position> GetLegalMoves(
             Piece piece,
             Position startPos,
-            ChessBoard board)
+            BaseChessBoard board)
         {
             List<Position> legalMoves = [];
             int maxDist = Math.Max(board.width, board.height);
@@ -61,10 +91,51 @@ namespace ChessAppTesting.MoveSets
             return legalMoves;
         }
 
+        public bool IsLegalAttack(Piece piece, MoveDelta moveDelta, BaseChessBoard board, out GameError error)
+            => IsLegalAttack(piece, (piece.Position, piece.Position + moveDelta), moveDelta, board, out error);
+
+
+        public bool IsLegalAttack(Piece piece, Move move, BaseChessBoard board, out GameError error)
+            => IsLegalAttack(piece, move, move.ToDelta(), board, out error);
+
+        private bool IsLegalAttack(Piece piece, Move move, MoveDelta moveDelta, BaseChessBoard board, out GameError error)
+        {
+            // ASSUMPTION: This is a simple sliding moveset which moves over directly adjacent squares (no squares are 'jumped' over)
+            MoveDelta direction = moveDelta.Normalized();
+            if (!_directions.Contains(direction))
+            {
+                error = GameError.InvalidMoveForThisPiece;
+                return false;
+            }
+
+            Position startPos = piece.Position;
+            int maxDist = moveDelta.StepCount;
+            for (int dist = 1; dist < maxDist; dist++)
+            {
+                Position tempPos = startPos + direction * dist;
+                if (!board.IsValidEmptyPosition(tempPos))
+                {
+                    error = GameError.MovePathBlocked;
+                    return false;
+                }
+            }
+
+            Position targetPosition = startPos + moveDelta;
+
+            if (!board.PositionInBoard(targetPosition))
+            {
+                error = GameError.MoveOutOfBounds;
+                return false;
+            }
+
+            error = GameError.None;
+            return true;
+        }
+
         public bool IsLegalMove(
             Piece piece, 
             MoveDelta moveDelta, 
-            ChessBoard board, 
+            BaseChessBoard board, 
             out GameError error)
         {
             // ASSUMPTION: This is a simple sliding moveset which moves over directly adjacent squares (no squares are 'jumped' over)
@@ -112,7 +183,7 @@ namespace ChessAppTesting.MoveSets
         public bool IsLegalMove(
             Piece piece,
             Move move,
-            ChessBoard board,
+            BaseChessBoard board,
             out GameError error)
             => IsLegalMove(
                 piece, move.ToDelta(), board, out error);

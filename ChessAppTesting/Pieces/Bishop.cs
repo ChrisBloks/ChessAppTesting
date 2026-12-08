@@ -5,6 +5,7 @@ using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
 using System.Text;
 using ChessAppTesting.MoveSets;
+using ChessAppTesting.ChessBoards;
 
 namespace ChessAppTesting.Pieces
 {
@@ -13,7 +14,7 @@ namespace ChessAppTesting.Pieces
 
         [SetsRequiredMembers]
         public Bishop(
-            ChessBoard board,
+            BaseChessBoard board,
             TeamColor teamColor,
             Position position)
             : base(board, teamColor, PieceType.Bishop, [MoveSetInstances.Bishop], position)

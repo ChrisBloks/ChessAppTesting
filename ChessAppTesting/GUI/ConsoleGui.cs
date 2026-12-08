@@ -1,4 +1,5 @@
-﻿using ChessAppTesting.Records;
+﻿using ChessAppTesting.ChessBoards;
+using ChessAppTesting.Records;
 using ChessAppTesting.Tools.interfaces;
 using System;
 using System.Collections.Generic;
@@ -16,7 +17,7 @@ namespace ChessAppTesting.GUI
         public static ConsoleGui Instance => _instance.Value;
         private ConsoleGui() { }
 
-        public PlayerAction Display(ChessBoard board)
+        public PlayerAction Display(BaseChessBoard board)
         {
             DisplayBoard(board);
             DisplayUI();
@@ -29,7 +30,7 @@ namespace ChessAppTesting.GUI
         // ========================================
         // DISPLAY GAME STATE
         // ========================================
-        public void DisplayBoard(ChessBoard chessBoard)
+        public void DisplayBoard(BaseChessBoard chessBoard)
         {
             for (int y = chessBoard.height - 1; y >= 0; y--)
             {
@@ -119,7 +120,7 @@ namespace ChessAppTesting.GUI
         // ========================================
         // HANDLE USER INPUT
         // ========================================
-        public PlayerAction ReadUserInput(ChessBoard board)
+        public PlayerAction ReadUserInput(BaseChessBoard board)
         {
             while (true)
             {
@@ -147,7 +148,7 @@ namespace ChessAppTesting.GUI
             return true;
         }
 
-        private bool TryInterpretCommand(ChessBoard board, string userInput, [NotNullWhen(true)] out PlayerAction? command, out string error)
+        private bool TryInterpretCommand(BaseChessBoard board, string userInput, [NotNullWhen(true)] out PlayerAction? command, out string error)
         {
             error = "";
             userInput = userInput.Trim().ToLowerInvariant();

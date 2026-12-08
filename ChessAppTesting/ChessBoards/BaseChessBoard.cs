@@ -9,13 +9,14 @@ using System.Text;
 using ChessAppTesting.Enums;
 using ChessAppTesting.Records;
 using ChessAppTesting.Structs;
+using ChessAppTesting.MoveSets;
 
-namespace ChessAppTesting
+namespace ChessAppTesting.ChessBoards
 {
     
 
     // Class to represent the chessboard
-    public class ChessBoard
+    public class BaseChessBoard
     {
         // == Properties ============================
         // Pieces
@@ -24,7 +25,6 @@ namespace ChessAppTesting
         public List<PieceID> WhitePieces { get; set; } = new List<PieceID>();
         public List<PieceID> BlackPieces { get; set; } = new List<PieceID>();
         
-
         // Squares
         public int width;
         public int height;
@@ -36,10 +36,12 @@ namespace ChessAppTesting
 
         private GameError LastError { get; set; } = GameError.None;
         private Piece? LastPiece { get; set; } = null;
-        private Move LastMove { get; set; } = new Move(new Position(0, 0), new Position(0, 0));
+        private List<(Piece piece, Move move)> MoveHistory { get; set; } = new();
+
+        private HashSet<IMoveSet>? ActiveMovesets { get; set; } = null;
 
         // == Constructors ==========================
-        public ChessBoard(int max_x = 8, int max_y = 8)
+        public BaseChessBoard(int max_x = 8, int max_y = 8)
         {
             this.width = max_x;
             this.height = max_y;
@@ -113,7 +115,7 @@ namespace ChessAppTesting
             if (!PositionInBoard(move.To))
             {
                 LastError = GameError.BoardPositionOutOfBounds;
-                moveResult = new(LastError, LastMove);
+                moveResult = new(LastError, MoveHistory.Last().move);
                 return false;
             }
 
@@ -141,9 +143,9 @@ namespace ChessAppTesting
                 piece: moving_piece,
                 oldPos: move.From,
                 newPos: move.To);
-            LastMove = move;
+            MoveHistory.Add((moving_piece, move));
             LastError = GameError.None;
-            moveResult = new(LastError, LastMove);
+            moveResult = new(GameError.None, move);
             return true;
         }
 
@@ -245,6 +247,12 @@ namespace ChessAppTesting
             return pieceID != PieceID.Empty;
         }
 
+        public Piece GetPieceAtPositionUnsafe(Position pos)
+        {
+            Board[pos.X, pos.Y].TryGetPiece(out PieceID pieceID);
+            return Pieces[pieceID];
+        }
+
         public bool TryGetPieceByID(
             PieceID pieceID,
             [NotNullWhen(true)] out Piece? piece,
@@ -329,6 +337,18 @@ namespace ChessAppTesting
                 return false;
             return !IsPositionOccupiedUnchecked(pos);
         }
+
+        public bool HasCastlingRights(TeamColor color) => color switch
+        {
+            TeamColor.White => this.WhiteKingMayCastle,
+            TeamColor.Black => this.BlackKingMayCastle,
+            _ => false,
+        };
+
+        public bool IsSquareAttacked(Position pos, TeamColor byColor)
+            => Pieces.Values.Where(p => p.Color == byColor)
+                            .Any(p => p.CouldAttack(pos));
+
     }
 
 

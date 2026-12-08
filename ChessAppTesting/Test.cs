@@ -1,5 +1,7 @@
-﻿using ChessAppTesting.Enums;
+﻿using ChessAppTesting.ChessBoards;
+using ChessAppTesting.Enums;
 using ChessAppTesting.GUI;
+using ChessAppTesting.MoveSets;
 using ChessAppTesting.Pieces;
 using ChessAppTesting.Tools.interfaces;
 using System;
@@ -15,48 +17,56 @@ namespace ChessAppTesting
     {
         public static void Run()
         {
-            string BoardsPath = @"C:\Users\chris\source\repos\ChessAppTesting\ChessAppTesting\InitialBoardStates\";
-            // Load the chessboard from a file
-            string file = BoardsPath + "Test_1.csv";
+            var x = MoveSetInstances.WhitePawn == MoveSetInstances.BlackPawn;
 
-            if (!BoardLoader.TryLoadFromCSV(file, out ChessBoard? board, out string? error))
-            {
-                Console.WriteLine($"Error: {error}");
-            }
-            else
-            {
-                ConsoleGui gui = ConsoleGui.Instance;
+            //string BoardsPath = @"C:\Users\chris\source\repos\ChessAppTesting\ChessAppTesting\InitialBoardStates\";
+            //// Load the chessboard from a file
+            //string file = BoardsPath + "Test_1.csv";
 
-                //SimulateGame(board, gui, 3, out _);
+            //if (!BoardLoader.TryLoadFromCSV(file, out BaseChessBoard? board, out string? error))
+            //{
+            //    Console.WriteLine($"Error: {error}");
+            //}
+            //else
+            //{
+            //    ConsoleGui gui = ConsoleGui.Instance;
 
-                // Display the chessboard
-                List<string> test_moves = [
-                    "move A2 A3",
-                      "move D7 d5",
-                    "move C2 C4",
-                      "move D5 C4",
-                    "move B2 B3",
-                      "move E7 E5",
-                    "move C1 B2",
-                      "move C4 B3",
-                    "move B2 E5",
-                      "move B8 C6",
-                    "move G1 F3",
-                      "move C6 E5",
-                      ];
-                SimulateGameDebug(
-                    board: board,
-                    moves: test_moves,
-                    error: out error
-                );
-                Console.WriteLine($"Error?: {error}");
+            //    //SimulateGame(board, gui, 3, out _);
+
+            //    // Display the chessboard
+            //    List<string> test_moves = [
+            //        "move A2 A3",
+            //          "move D7 d5",
+            //        "move C2 C4",
+            //          "move D5 C4",
+            //        "move B2 B3",
+            //          "move E7 E5",
+            //        "move C1 B2",
+            //          "move C4 B3",
+            //        "move B2 E5",
+            //          "move B8 C6",
+            //        "move G1 F3",
+            //          "move C6 E5",
+            //        "move D1 B3",
+            //          "move D8 D6",
+            //        "move A1 A2",
+            //          "move G8 F6",
+            //        "move A2 C2",
+            //          ];
+            //    SimulateGameDebug(
+            //        board: board,
+            //        moves: test_moves,
+            //        error: out error
+            //    );
+            //    Console.WriteLine($"Error?: {error}");
+            Console.WriteLine($"Result: {x}");
                 Console.WriteLine("Press any key to continue...");
                 Console.ReadKey(false);
-            }
+            //}
 
         }
 
-        public static void SimulateGame(ChessBoard board, IGUI gui, int i_max, out string? error)
+        public static void SimulateGame(BaseChessBoard board, IGUI gui, int i_max, out string? error)
         {
             IActionResult actionResult;
             error = string.Empty;
@@ -78,7 +88,7 @@ namespace ChessAppTesting
         }
 
         public static void SimulateGameDebug(
-            ChessBoard board,
+            BaseChessBoard board,
             List<string> moves,
             out string? error)
         {

@@ -8,6 +8,7 @@ using System.Text;
 using ChessAppTesting.Records;
 using ChessAppTesting.Structs;
 using ChessAppTesting.MoveSets;
+using ChessAppTesting.ChessBoards;
 
 namespace ChessAppTesting.Pieces
 {
@@ -19,11 +20,8 @@ namespace ChessAppTesting.Pieces
         // == Static Properties ============================
         public static int PieceCount { get; private set; } = 0;
 
-        // == Enums ============================
-        
-
         // == Properties ============================
-        public ChessBoard ParentBoard { get; }
+        public BaseChessBoard ParentBoard { get; }
         public PieceID ID { get; }
         public TeamColor Color { get; }
         public PieceType Type { get; } 
@@ -32,10 +30,12 @@ namespace ChessAppTesting.Pieces
         // == Game Logic ============================
         public List<IMoveSet> PieceMoveSets { get; init; }
 
+        public bool hasMoved = false;
+
         // == Constructors ==========================
         [SetsRequiredMembers]
         public Piece(
-            ChessBoard parentBoard,
+            BaseChessBoard parentBoard,
             TeamColor color,
             PieceType pieceType,
             List<IMoveSet> moveSets,
@@ -69,7 +69,7 @@ namespace ChessAppTesting.Pieces
         // For handling hypothetical moves on virtual boards 
         internal bool IsLegalMove(
             Move move,
-            ChessBoard board,
+            BaseChessBoard board,
             out GameError error)
         {
             error = GameError.None;
@@ -88,7 +88,7 @@ namespace ChessAppTesting.Pieces
 
         public List<Position> GetLegalMoves(
             Position position,
-            ChessBoard board)
+            BaseChessBoard board)
         {
             return [.. PieceMoveSets
                     .ConvertAll(moveSet => moveSet.GetLegalMoves(this, position, board))
@@ -123,10 +123,27 @@ namespace ChessAppTesting.Pieces
                 result = new MoveResult(error, move);
                 return false;
             }
-            return ParentBoard.TryHandleMovePiece(
+            if (ParentBoard.TryHandleMovePiece(
                 moving_piece: this,
                 move: move,
-                moveResult: out result);
+                moveResult: out result))
+            {
+                hasMoved = true;
+                return true;
+            }
+            return false; 
+        }
+
+        public bool HasMoveSet(IMoveSet moveset)
+            => PieceMoveSets.Contains(moveset);
+
+        public bool CouldAttack(Position pos)
+            => CouldAttack(pos, ParentBoard);
+
+        public bool CouldAttack(Position targetPos, BaseChessBoard board)
+        {
+            Move move = (this.Position, targetPos);
+            return PieceMoveSets.Any(moveset => moveset.IsLegalAttack(this, move, board, out _));
         }
     }
 }

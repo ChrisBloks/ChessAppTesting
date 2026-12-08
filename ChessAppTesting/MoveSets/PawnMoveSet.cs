@@ -8,6 +8,7 @@ using System.Drawing;
 using System.Text;
 using System.ComponentModel.DataAnnotations;
 using System.Diagnostics.CodeAnalysis;
+using ChessAppTesting.ChessBoards;
 
 namespace ChessAppTesting.MoveSets
 {
@@ -24,7 +25,7 @@ namespace ChessAppTesting.MoveSets
         public List<Position> GetLegalMoves(
             Piece piece,
             Position pos,
-            ChessBoard board)
+            BaseChessBoard board)
         {
             return [.. CandidateMoves
                 .Where(
@@ -41,13 +42,13 @@ namespace ChessAppTesting.MoveSets
 
         }
 
-        public bool IsLegalMove(Piece piece, Move move, ChessBoard board, out GameError error)
+        public bool IsLegalMove(Piece piece, Move move, BaseChessBoard board, out GameError error)
             => IsLegalMove(piece, move.ToDelta(), board, out error);
 
         public bool IsLegalMove(
             Piece piece,
             MoveDelta moveDelta,
-            ChessBoard board,
+            BaseChessBoard board,
             out GameError error)
         {
             if (!MoveInCorrectDirection(piece, moveDelta))
@@ -85,7 +86,7 @@ namespace ChessAppTesting.MoveSets
         private static bool CheckAdvanceOne(
             Piece pawn,
             MoveDelta moveDelta,
-            ChessBoard board,
+            BaseChessBoard board,
             out GameError error)
         {
             if (board.IsPositionOccupied(position: pawn.Position + moveDelta))
@@ -100,7 +101,7 @@ namespace ChessAppTesting.MoveSets
         private static bool CheckAdvanceTwo(
             Piece pawn,
             MoveDelta moveDelta,
-            ChessBoard board,
+            BaseChessBoard board,
             out GameError error)
         {
             Position moveFrom = pawn.Position;
@@ -125,7 +126,7 @@ namespace ChessAppTesting.MoveSets
         private static bool CheckRegularTake(
             Piece pawn,
             MoveDelta moveDelta,
-            ChessBoard board,
+            BaseChessBoard board,
             out GameError error)
         {
             if (!board.TryGetPieceAtPosition(pawn.Position + moveDelta, out Piece? mysteryPiece, out _))
@@ -144,7 +145,7 @@ namespace ChessAppTesting.MoveSets
             return true;
         }
 
-        private static bool IsOnStartRanks(Piece pawn, Position position, ChessBoard board)
+        private static bool IsOnStartRanks(Piece pawn, Position position, BaseChessBoard board)
         {
             return pawn.Color switch
             {
@@ -164,5 +165,51 @@ namespace ChessAppTesting.MoveSets
             return false;
         }
 
+        public List<Position> GetLegalAttacks(Piece piece, Position pos, BaseChessBoard board)
+        {
+            MoveDelta[] attacks = piece.Color switch
+            {
+                TeamColor.White => [(-1, 1), (1, 1)],
+                TeamColor.Black => [(-1, -1), (1, -1)],
+                _ => [],
+            };
+
+            return [.. attacks
+                        .Select(moveDelta => (new Move(piece.Position, piece.Position + moveDelta), moveDelta))
+                        .Where(moveDelta => IsLegalAttack(piece, moveDelta.Item1, moveDelta.Item2, board, out _))
+                        .Select(move => move.Item1.To)];
+        }
+
+        public bool IsLegalAttack(Piece piece, MoveDelta moveDelta, BaseChessBoard board, out GameError error)
+            => IsLegalAttack(piece, (piece.Position, piece.Position + moveDelta), moveDelta, board, out error);
+
+        public bool IsLegalAttack(Piece piece, Move move, BaseChessBoard board, out GameError error)
+            => IsLegalAttack(piece, move, move.ToDelta(), board, out error);
+
+
+        private bool IsLegalAttack(Piece piece, Move move, MoveDelta moveDelta, BaseChessBoard board, out GameError error)
+        {
+            if (!board.PositionInBoard(move.To))
+            {
+                error = GameError.MoveOutOfBounds;
+                return false;
+            }
+
+            bool legal;
+            switch (piece.Color)
+            {
+                case TeamColor.White:
+                    legal = (moveDelta == (-1, 1) || moveDelta == (1, 1));
+                    error = GameError.None;
+                    return legal;
+                case TeamColor.Black:
+                    legal = (moveDelta == (-1, -1) || moveDelta == (1, -1));
+                    error = GameError.None;
+                    return legal;
+                default:
+                    error = GameError.InvalidMoveForThisPiece;
+                    return false;
+            }
+        }
     }
 }

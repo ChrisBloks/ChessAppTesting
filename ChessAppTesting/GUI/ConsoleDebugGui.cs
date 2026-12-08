@@ -1,4 +1,5 @@
-﻿using ChessAppTesting.Records;
+﻿using ChessAppTesting.ChessBoards;
+using ChessAppTesting.Records;
 using System;
 using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
@@ -15,7 +16,7 @@ namespace ChessAppTesting.GUI
         public static ConsoleDebugGui Instance => _instance.Value;
         private ConsoleDebugGui() { }
 
-        public void Display(ChessBoard board, PlayerAction cmd)
+        public void Display(BaseChessBoard board, PlayerAction cmd)
         {
             DisplayBoard(board);
             DisplayUI(cmd);
@@ -25,7 +26,7 @@ namespace ChessAppTesting.GUI
         // ========================================
         // DISPLAY GAME STATE
         // ========================================
-        public void DisplayBoard(ChessBoard chessBoard)
+        public void DisplayBoard(BaseChessBoard chessBoard)
         {
             // At the top  of the Board, print the column name
             Console.WriteLine("    A  B  C  D  E  F  G  H ");
@@ -116,7 +117,7 @@ namespace ChessAppTesting.GUI
         // ========================================
         // HANDLE USER INPUT
         // ========================================
-        public bool TryInterpretCommand(ChessBoard board, string userInput, [NotNullWhen(true)] out PlayerAction? command, out string error)
+        public bool TryInterpretCommand(BaseChessBoard board, string userInput, [NotNullWhen(true)] out PlayerAction? command, out string error)
         {
             error = "";
             userInput = userInput.Trim().ToLowerInvariant();

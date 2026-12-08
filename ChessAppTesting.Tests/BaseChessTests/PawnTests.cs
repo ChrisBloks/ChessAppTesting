@@ -1,4 +1,5 @@
-﻿using ChessAppTesting.Enums;
+﻿using ChessAppTesting.ChessBoards;
+using ChessAppTesting.Enums;
 using ChessAppTesting.Pieces;
 using ChessAppTesting.Records;
 using ChessAppTesting.Structs;
@@ -16,7 +17,7 @@ namespace ChessAppTesting.Tests.BaseChessTests
         public void WhitePawn_IsAddedToBoard()
         {
             GameError error;
-            ChessBoard board = new ChessBoard(5, 5);
+            BaseChessBoard board = new BaseChessBoard(5, 5);
             var pawn = new Pawn(board, TeamColor.White, (0, 1));
 
             Assert.True(
@@ -32,7 +33,7 @@ namespace ChessAppTesting.Tests.BaseChessTests
         public void WhitePawn_CanForwardMove()
         {
             GameError error;
-            ChessBoard board = new ChessBoard(5, 5);
+            BaseChessBoard board = new BaseChessBoard(5, 5);
 
             var pawn = new Pawn(board, TeamColor.White, (0, 1));
             pawn.TryRegularMove(moveDelta: (0, 1), out _);
@@ -52,7 +53,7 @@ namespace ChessAppTesting.Tests.BaseChessTests
         public void BlackPawn_CanForwardMove()
         {
             GameError error;
-            ChessBoard board = new ChessBoard(5, 5);
+            BaseChessBoard board = new BaseChessBoard(5, 5);
 
             var pawn = new Pawn(board, TeamColor.Black, (0, 4));
             pawn.TryRegularMove(moveDelta: (0, -1), out _);
@@ -73,7 +74,7 @@ namespace ChessAppTesting.Tests.BaseChessTests
         {
             MoveResult result;
             GameError error;
-            ChessBoard board = new ChessBoard(5, 5);
+            BaseChessBoard board = new BaseChessBoard(5, 5);
 
             var pawn = new Pawn(board, TeamColor.White, (0, 1));
             Assert.True(
@@ -95,7 +96,7 @@ namespace ChessAppTesting.Tests.BaseChessTests
         {
             MoveResult result;
             GameError error;
-            ChessBoard board = new ChessBoard(5, 5);
+            BaseChessBoard board = new BaseChessBoard(5, 5);
 
             var pawn = new Pawn(board, TeamColor.Black, (0, 4));
             Assert.True(
@@ -117,7 +118,7 @@ namespace ChessAppTesting.Tests.BaseChessTests
         [Fact]
         public void WhitePawn_IsBlockedByOtherPiece()
         {
-            ChessBoard board = new ChessBoard(5, 5);
+            BaseChessBoard board = new BaseChessBoard(5, 5);
             var pawn = new Pawn(board, TeamColor.White, (0, 1));
             var other_pawn = new Pawn(board, TeamColor.White, (0, 2));
 
@@ -129,7 +130,7 @@ namespace ChessAppTesting.Tests.BaseChessTests
         [Fact]
         public void BlackPawn_IsBlockedByOtherPiece()
         {
-            ChessBoard board = new ChessBoard(5, 5);
+            BaseChessBoard board = new BaseChessBoard(5, 5);
             var pawn = new Pawn(board, TeamColor.Black, (0, 4));
             var other_pawn = new Pawn(board, TeamColor.White, (0, 3));
 
@@ -144,7 +145,7 @@ namespace ChessAppTesting.Tests.BaseChessTests
             MoveResult result;
             GameError error;
             Piece? mysteryPiece;
-            ChessBoard board = new ChessBoard(2, 3);
+            BaseChessBoard board = new BaseChessBoard(2, 3);
             var pawn = new Pawn(board, TeamColor.White, (0, 0));
             new Pawn(board, TeamColor.Black, (1, 1));
             new Pawn(board, TeamColor.Black, (0, 2));
@@ -184,7 +185,7 @@ namespace ChessAppTesting.Tests.BaseChessTests
             MoveResult result;
             GameError error;
             Piece? mysteryPiece;
-            ChessBoard board = new ChessBoard(2, 3);
+            BaseChessBoard board = new BaseChessBoard(2, 3);
             var pawn = new Pawn(board, TeamColor.Black, (0, 2));
             new Pawn(board, TeamColor.White, (1, 1));
             new Pawn(board, TeamColor.White, (0, 0));
@@ -223,7 +224,7 @@ namespace ChessAppTesting.Tests.BaseChessTests
         {
             MoveResult result;
             GameError error;
-            ChessBoard board = new ChessBoard(2, 2);
+            BaseChessBoard board = new BaseChessBoard(2, 2);
             var pawn = new Pawn(board, TeamColor.White, (0, 0));
             var other_pawn = new Pawn(board, TeamColor.White, (1, 1));
 
@@ -247,7 +248,7 @@ namespace ChessAppTesting.Tests.BaseChessTests
         {
             MoveResult result;
             GameError error;
-            ChessBoard board = new ChessBoard(2, 2);
+            BaseChessBoard board = new BaseChessBoard(2, 2);
             var pawn = new Pawn(board, TeamColor.Black, (0, 1));
             var other_pawn = new Pawn(board, TeamColor.Black, (1, 0));
 
@@ -284,7 +285,7 @@ namespace ChessAppTesting.Tests.BaseChessTests
         [MemberData(nameof(WhitePawnCases))]
         public void WhitePawn_GetsAllLegalMoves(Position startPos, Position[] enemyPiecePositions, Position[] ExpectedMoveToPositions)
         {
-            ChessBoard board = new ChessBoard(8, 8);
+            BaseChessBoard board = new BaseChessBoard(8, 8);
             Pawn pawn = new Pawn(board, TeamColor.White, startPos);
 
             foreach (Position pos in enemyPiecePositions) 
@@ -306,7 +307,7 @@ namespace ChessAppTesting.Tests.BaseChessTests
         [MemberData(nameof(BlackPawnCases))]
         public void BlackPawn_GetsAllLegalMoves(Position startPos, Position[] enemyPiecePositions, Position[] ExpectedMoveToPositions)
         {
-            ChessBoard board = new ChessBoard(8, 8);
+            BaseChessBoard board = new BaseChessBoard(8, 8);
             Pawn pawn = new Pawn(board, TeamColor.Black, startPos);
 
             foreach (Position pos in enemyPiecePositions)

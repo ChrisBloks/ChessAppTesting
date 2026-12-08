@@ -1,4 +1,5 @@
-﻿using ChessAppTesting.Enums;
+﻿using ChessAppTesting.ChessBoards;
+using ChessAppTesting.Enums;
 using ChessAppTesting.MoveSets;
 using ChessAppTesting.Structs;
 using System;
@@ -12,7 +13,7 @@ namespace ChessAppTesting.Pieces
     {
         [SetsRequiredMembers]
         public Queen(
-            ChessBoard board,
+            BaseChessBoard board,
             TeamColor teamColor,
             Position position)
             : base(board, teamColor, PieceType.Queen, [MoveSetInstances.Queen], position)

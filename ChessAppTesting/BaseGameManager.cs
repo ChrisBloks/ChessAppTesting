@@ -1,4 +1,5 @@
-﻿using ChessAppTesting.Enums;
+﻿using ChessAppTesting.ChessBoards;
+using ChessAppTesting.Enums;
 using ChessAppTesting.Pieces;
 using ChessAppTesting.Records;
 using ChessAppTesting.Tools.interfaces;
@@ -14,13 +15,13 @@ namespace ChessAppTesting
     internal class BaseGameManager
     {
         internal bool quit_game { get; set; } = false;
-        internal required ChessBoard Board { get; set; }
+        internal required BaseChessBoard Board { get; set; }
 
         internal TeamColor current_player = TeamColor.White;
 
         // == Constructors ==========================
         [SetsRequiredMembers]
-        public BaseGameManager(ChessBoard board)
+        public BaseGameManager(BaseChessBoard board)
         {
             Board = board;
         }

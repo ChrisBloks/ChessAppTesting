@@ -1,4 +1,5 @@
-﻿using ChessAppTesting.Enums;
+﻿using ChessAppTesting.ChessBoards;
+using ChessAppTesting.Enums;
 using ChessAppTesting.Pieces;
 using ChessAppTesting.Records;
 using ChessAppTesting.Structs;
@@ -13,7 +14,7 @@ namespace ChessAppTesting.Tests.BaseChessTests
         [Fact]
         public void Queen_IsAddedToBoard()
         {
-            ChessBoard board = new ChessBoard(2, 2);
+            BaseChessBoard board = new BaseChessBoard(2, 2);
             var queen = new Queen(
                 board: board,
                 teamColor: TeamColor.White,
@@ -40,7 +41,7 @@ namespace ChessAppTesting.Tests.BaseChessTests
             MoveDelta[] moves)
         {
             MoveResult result;
-            ChessBoard board = new ChessBoard(8, 8);
+            BaseChessBoard board = new BaseChessBoard(8, 8);
             Queen queen = new Queen(board, TeamColor.White, (3, 3));
 
             foreach(MoveDelta moveDelta in moves)
@@ -58,7 +59,7 @@ namespace ChessAppTesting.Tests.BaseChessTests
         {
             MoveResult result;
 
-            ChessBoard board = new ChessBoard(8, 8);
+            BaseChessBoard board = new BaseChessBoard(8, 8);
             Queen queen = new Queen(board, TeamColor.White, (3, 3));
 
             (int x, int y)[] friendlyPawnPositions = [(5, 5), (4, 3), (6, 0), (3, 1)];
@@ -95,7 +96,7 @@ namespace ChessAppTesting.Tests.BaseChessTests
             Position[] enemyPiecePositions,
             Position[] ExpectedMoveToPositions)
         {
-            ChessBoard board = new ChessBoard(8, 8);
+            BaseChessBoard board = new BaseChessBoard(8, 8);
             Queen queen = new Queen(board, TeamColor.White, startPos);
 
             foreach (Position pos in friendlyPiecePositions)

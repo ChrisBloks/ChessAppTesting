@@ -4,14 +4,18 @@ using System.Collections.Generic;
 using System.Text;
 using ChessAppTesting.Enums;
 using ChessAppTesting.Pieces;
+using ChessAppTesting.ChessBoards;
 
 namespace ChessAppTesting.MoveSets
 {
     public interface IMoveSet
     {
-        public abstract List<Position> GetLegalMoves(Piece piece, Position pos, ChessBoard board);
-        public abstract bool IsLegalMove(Piece piece, MoveDelta moveDelta, ChessBoard board, out GameError error);
-        public abstract bool IsLegalMove(Piece piece, Move move, ChessBoard board, out GameError error);
+        public abstract List<Position> GetLegalMoves(Piece piece, Position pos, BaseChessBoard board);
+        public abstract List<Position> GetLegalAttacks(Piece piece, Position pos, BaseChessBoard board);
+        public abstract bool IsLegalMove(Piece piece, MoveDelta moveDelta, BaseChessBoard board, out GameError error);
+        public abstract bool IsLegalMove(Piece piece, Move move, BaseChessBoard board, out GameError error);
+        public abstract bool IsLegalAttack(Piece piece, MoveDelta moveDelta, BaseChessBoard board, out GameError error);
+        public abstract bool IsLegalAttack(Piece piece, Move move, BaseChessBoard board, out GameError error);
     }
 
     public static class MoveSetInstances
