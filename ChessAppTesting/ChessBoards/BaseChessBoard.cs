@@ -348,7 +348,6 @@ namespace ChessAppTesting.ChessBoards
         public bool IsSquareAttacked(Position pos, TeamColor byColor)
             => Pieces.Values.Where(p => p.Color == byColor)
                             .Any(p => p.CouldAttack(pos));
-
     }
 
 

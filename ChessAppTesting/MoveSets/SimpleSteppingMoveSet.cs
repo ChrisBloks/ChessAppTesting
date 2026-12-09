@@ -80,7 +80,6 @@ namespace ChessAppTesting.MoveSets
         public bool IsLegalAttack(Piece piece, MoveDelta moveDelta, BaseChessBoard board, out GameError error)
             => IsLegalAttack(piece, (piece.Position, piece.Position + moveDelta), moveDelta, board, out error);
 
-
         public bool IsLegalAttack(Piece piece, Move move, BaseChessBoard board, out GameError error)
             => IsLegalAttack(piece, move, move.ToDelta(), board, out error);
 

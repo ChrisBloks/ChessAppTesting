@@ -1,10 +1,13 @@
 ﻿using ChessAppTesting.ChessBoards;
 using ChessAppTesting.Enums;
 using ChessAppTesting.Pieces;
+using ChessAppTesting.Records;
 using ChessAppTesting.Structs;
 using System;
 using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
+using System.Runtime.CompilerServices;
+using System.Runtime.InteropServices.Swift;
 using System.Text;
 
 namespace ChessAppTesting.MoveSets
@@ -71,55 +74,6 @@ namespace ChessAppTesting.MoveSets
                 return true;
             }
 
-            bool TryGetMovedOverSquare(MoveDelta moveDelta, [NotNullWhen(true)] out Position? movedOverPos)
-            {
-                switch (moveDelta)
-                {
-                    case (-2, 0): // Queenside castle
-                        movedOverPos = piece.Position + (-1, 0);
-                        return true;
-                    case (2, 0): // Kingside castle
-                        movedOverPos = piece.Position + (1, 0);
-                        return true;
-                    default:
-                        movedOverPos = null;
-                        return false;
-                            
-                }
-            }
-
-            bool IsRookAvailable(MoveDelta moveDelta)
-            {
-                // Keep sliding in direction until a piece is hit
-                int maxDist = Math.Max(board.width, board.height);
-                Position startPos = piece.Position;
-                MoveDelta dir = moveDelta.Direction();
-                for(int dist = 1; dist < maxDist; dist++)
-                {
-                    Position targetPosition = startPos + dir * dist;
-
-                    if (!board.PositionInBoard(targetPosition))
-                        return false;
-                    
-                    if (board.TryGetPieceAtPosition(targetPosition, out Piece? otherPiece, out _))
-                    {
-                        if (otherPiece.Color != piece.Color)
-                            return false;
-                        
-
-                        if (otherPiece.Type != PieceType.Rook)
-                            return false;
-
-                        if (otherPiece.hasMoved)
-                            return false;
-
-                        return true;
-                    }
-                }
-                return false;
-
-            }
-
             if (stepMoves.Contains(moveDelta))
                 return CanKingMoveOnto(move.To, out error);
             
@@ -130,7 +84,7 @@ namespace ChessAppTesting.MoveSets
                     error = GameError.MoveConditionsNotMet;
                     return false;
                 }
-                if(!TryGetMovedOverSquare(moveDelta, out Position? movedOverPos))
+                if(!TryGetMovedOverSquare(piece, moveDelta, out Position? movedOverPos))
                 {
                     error = GameError.MovePathBlocked;
                     return false;
@@ -138,7 +92,7 @@ namespace ChessAppTesting.MoveSets
                 if (!CanKingMoveOnto(movedOverPos.Value, out error)
                    || !CanKingMoveOnto(move.To, out error))
                     return false;
-                if (!IsRookAvailable(moveDelta))
+                if (!IsRookAvailable(piece, moveDelta, piece.ParentBoard, out _))
                 {
                     error = GameError.MoveConditionsNotMet;
                     return false;
@@ -148,7 +102,56 @@ namespace ChessAppTesting.MoveSets
             error = GameError.None;
             return false;
         }
+        public static bool IsRookAvailable(Piece king, MoveDelta moveDelta, BaseChessBoard board,[NotNullWhen(true)] out Piece? rook)
+        {
+            // Keep sliding in direction until a piece is hit
+            int maxDist = Math.Max(board.width, board.height);
+            Position startPos = king.Position;
+            MoveDelta dir = moveDelta.Direction();
+            rook = null;
+            for (int dist = 1; dist < maxDist; dist++)
+            {
+                Position targetPosition = startPos + dir * dist;
+
+                if (!board.PositionInBoard(targetPosition))
+                    return false;
+
+                if (board.TryGetPieceAtPosition(targetPosition, out Piece? otherPiece, out _))
+                {
+                    if (otherPiece.Color != king.Color)
+                        return false;
 
 
+                    if (otherPiece.Type != PieceType.Rook)
+                        return false;
+
+                    if (otherPiece.hasMoved)
+                        return false;
+
+                    rook = otherPiece;
+                    return true;
+                }
+            }
+            return false;
+        }
+
+        public static bool TryGetMovedOverSquare(Piece king, MoveDelta moveDelta, [NotNullWhen(true)] out Position? movedOverPos)
+        {
+            switch (moveDelta)
+            {
+                case (-2, 0): // Queenside castle
+                    movedOverPos = king.Position + (-1, 0);
+                    return true;
+                case (2, 0): // Kingside castle
+                    movedOverPos = king.Position + (1, 0);
+                    return true;
+                default:
+                    movedOverPos = null;
+                    return false;
+            }
+        }
+
+        public static MoveDelta[] GetCastleMoves()
+            => castleMoves;
     }
 }

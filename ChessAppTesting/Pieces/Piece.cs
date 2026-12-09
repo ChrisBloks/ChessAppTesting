@@ -111,7 +111,7 @@ namespace ChessAppTesting.Pieces
                 new Move(from, to),
                 out result);
 
-        public bool TryRegularMove(
+        public virtual bool TryRegularMove(
             Move move,
             out MoveResult result)
         {
