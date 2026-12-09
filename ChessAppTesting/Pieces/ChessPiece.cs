@@ -15,7 +15,7 @@ namespace ChessAppTesting.Pieces
 
 
     // General class for all chess pieces
-    public abstract class Piece
+    public abstract class ChessPiece : IPiece
     {
         // == Static Properties ============================
         public static int PieceCount { get; private set; } = 0;
@@ -34,7 +34,7 @@ namespace ChessAppTesting.Pieces
 
         // == Constructors ==========================
         [SetsRequiredMembers]
-        public Piece(
+        public ChessPiece(
             BaseChessBoard parentBoard,
             TeamColor color,
             PieceType pieceType,
@@ -69,7 +69,7 @@ namespace ChessAppTesting.Pieces
         // For handling hypothetical moves on virtual boards 
         internal bool IsLegalMove(
             Move move,
-            BaseChessBoard board,
+            IBoardView board,
             out GameError error)
         {
             error = GameError.None;
@@ -88,7 +88,7 @@ namespace ChessAppTesting.Pieces
 
         public List<Position> GetLegalMoves(
             Position position,
-            BaseChessBoard board)
+            IBoardView board)
         {
             return [.. PieceMoveSets
                     .ConvertAll(moveSet => moveSet.GetLegalMoves(this, position, board))
@@ -140,7 +140,7 @@ namespace ChessAppTesting.Pieces
         public bool CouldAttack(Position pos)
             => CouldAttack(pos, ParentBoard);
 
-        public bool CouldAttack(Position targetPos, BaseChessBoard board)
+        public bool CouldAttack(Position targetPos, IBoardView board)
         {
             Move move = (this.Position, targetPos);
             return PieceMoveSets.Any(moveset => moveset.IsLegalAttack(this, move, board, out _));

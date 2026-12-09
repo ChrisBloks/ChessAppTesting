@@ -9,7 +9,7 @@ using ChessAppTesting.ChessBoards;
 
 namespace ChessAppTesting.Pieces
 {
-    public class Bishop : Piece
+    public class Bishop : ChessPiece
     {
 
         [SetsRequiredMembers]

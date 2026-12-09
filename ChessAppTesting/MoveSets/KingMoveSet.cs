@@ -18,10 +18,10 @@ namespace ChessAppTesting.MoveSets
         private static readonly MoveDelta[] castleMoves = [(-2, 0), (2, 0)];
         private static readonly MoveDelta[] allMoves = [.. stepMoves, ..castleMoves];
 
-        public List<Position> GetLegalAttacks(Piece piece, Position pos, BaseChessBoard board)
+        public List<Position> GetLegalAttacks(ChessPiece piece, Position pos, BaseChessBoard board)
             => GetLegalMoves(piece, pos, board);
 
-        public List<Position> GetLegalMoves(Piece piece, Position pos, BaseChessBoard board)
+        public List<Position> GetLegalMoves(ChessPiece piece, Position pos, BaseChessBoard board)
         {
             Position startPos = piece.Position;
             return [.. allMoves
@@ -34,18 +34,18 @@ namespace ChessAppTesting.MoveSets
                     .Select(move => move.Item1.To)];
         }
 
-        public bool IsLegalAttack(Piece piece, MoveDelta moveDelta, BaseChessBoard board, out GameError error)
+        public bool IsLegalAttack(ChessPiece piece, MoveDelta moveDelta, BaseChessBoard board, out GameError error)
             => IsLegalMove(piece, moveDelta, board, out error);
 
-        public bool IsLegalAttack(Piece piece, Move move, BaseChessBoard board, out GameError error)
+        public bool IsLegalAttack(ChessPiece piece, Move move, BaseChessBoard board, out GameError error)
             => IsLegalMove(piece, move, board, out error);
 
-        public bool IsLegalMove(Piece piece, MoveDelta moveDelta, BaseChessBoard board, out GameError error)
+        public bool IsLegalMove(ChessPiece piece, MoveDelta moveDelta, BaseChessBoard board, out GameError error)
             => IsLegalMove(piece, (piece. Position, piece.Position + moveDelta), moveDelta, board, out error);
 
-        public bool IsLegalMove(Piece piece, Move move, BaseChessBoard board, out GameError error)
+        public bool IsLegalMove(ChessPiece piece, Move move, BaseChessBoard board, out GameError error)
             => IsLegalMove(piece, move, move.ToDelta(), board, out error);
-        private bool IsLegalMove(Piece piece, Move move, MoveDelta moveDelta, BaseChessBoard board, out GameError error)
+        private bool IsLegalMove(ChessPiece piece, Move move, MoveDelta moveDelta, BaseChessBoard board, out GameError error)
         {
             bool CanKingMoveOnto(Position pos, out GameError error)
             {
@@ -57,7 +57,7 @@ namespace ChessAppTesting.MoveSets
                 }
 
                 // Not blocked
-                if (board.TryGetPieceAtPosition(move.To, out Piece? otherPiece, out error)
+                if (board.TryGetPieceAtPosition(move.To, out ChessPiece? otherPiece, out error)
                     && piece.Color == otherPiece.Color)
                 {
                     error = GameError.CannotTakeOwnPiece;
@@ -102,7 +102,7 @@ namespace ChessAppTesting.MoveSets
             error = GameError.None;
             return false;
         }
-        public static bool IsRookAvailable(Piece king, MoveDelta moveDelta, BaseChessBoard board,[NotNullWhen(true)] out Piece? rook)
+        public static bool IsRookAvailable(ChessPiece king, MoveDelta moveDelta, BaseChessBoard board,[NotNullWhen(true)] out ChessPiece? rook)
         {
             // Keep sliding in direction until a piece is hit
             int maxDist = Math.Max(board.width, board.height);
@@ -116,7 +116,7 @@ namespace ChessAppTesting.MoveSets
                 if (!board.PositionInBoard(targetPosition))
                     return false;
 
-                if (board.TryGetPieceAtPosition(targetPosition, out Piece? otherPiece, out _))
+                if (board.TryGetPieceAtPosition(targetPosition, out ChessPiece? otherPiece, out _))
                 {
                     if (otherPiece.Color != king.Color)
                         return false;
@@ -135,7 +135,7 @@ namespace ChessAppTesting.MoveSets
             return false;
         }
 
-        public static bool TryGetMovedOverSquare(Piece king, MoveDelta moveDelta, [NotNullWhen(true)] out Position? movedOverPos)
+        public static bool TryGetMovedOverSquare(ChessPiece king, MoveDelta moveDelta, [NotNullWhen(true)] out Position? movedOverPos)
         {
             switch (moveDelta)
             {

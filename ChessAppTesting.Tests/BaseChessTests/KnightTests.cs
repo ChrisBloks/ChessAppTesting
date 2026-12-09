@@ -21,7 +21,7 @@ namespace ChessAppTesting.Tests.BaseChessTests
             Assert.True(
                 board.TryGetPieceAtPosition(
                     position: (0, 0),
-                    piece: out Piece? mystery_piece,
+                    piece: out ChessPiece? mystery_piece,
                     error: out error),
                 GameErrorExtensions.ToString(error));
             Assert.Equal(knight, mystery_piece);

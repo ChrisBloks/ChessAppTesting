@@ -25,7 +25,7 @@ namespace ChessAppTesting.Tests.BaseChessTests
             Assert.True(
                 board.TryGetPieceAtPosition(
                     (0, 0),
-                    out Piece? mystery_piece,
+                    out ChessPiece? mystery_piece,
                     out GameError error),
                 GameErrorExtensions.ToString(error));
             Assert.Equal(bishop, mystery_piece);
@@ -37,7 +37,7 @@ namespace ChessAppTesting.Tests.BaseChessTests
         {
             GameError error;
             MoveDelta moveDelta;
-            Piece? mysteryPiece;
+            ChessPiece? mysteryPiece;
 
             BaseChessBoard board = new BaseChessBoard(5, 5);
             var bishop = new Bishop(
@@ -149,7 +149,7 @@ namespace ChessAppTesting.Tests.BaseChessTests
         {
             GameError error;
             MoveDelta moveDelta;
-            Piece? mysteryPiece;
+            ChessPiece? mysteryPiece;
 
             BaseChessBoard board = new BaseChessBoard(7, 7);
             var bishop = new Bishop(
@@ -239,7 +239,7 @@ namespace ChessAppTesting.Tests.BaseChessTests
             GameError error;
             MoveResult result;
             MoveDelta moveDelta;
-            Piece? mysteryPiece;
+            ChessPiece? mysteryPiece;
 
             BaseChessBoard board = new BaseChessBoard(5, 5);
             var bishop = new Bishop(
@@ -302,7 +302,7 @@ namespace ChessAppTesting.Tests.BaseChessTests
             GameError error;
             MoveResult result;
             MoveDelta moveDelta;
-            Piece? mysteryPiece;
+            ChessPiece? mysteryPiece;
 
             BaseChessBoard board = new BaseChessBoard(5, 5);
             var bishop = new Bishop(

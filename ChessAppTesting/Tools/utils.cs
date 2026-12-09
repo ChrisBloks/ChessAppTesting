@@ -45,7 +45,7 @@ namespace ChessAppTesting.Tools
             //return Convert.ToString(pieceCount, 2).PadLeft(6, '0');
         }
 
-        public static void DescribePiece(Pieces.Piece piece)
+        public static void DescribePiece(Pieces.ChessPiece piece)
         {
             if (piece != null)
             {

@@ -12,7 +12,7 @@ using static System.Runtime.InteropServices.JavaScript.JSType;
 
 namespace ChessAppTesting.Pieces
 {
-    public class Pawn : Piece
+    public class Pawn : ChessPiece
     {
         [SetsRequiredMembers]
         public Pawn(

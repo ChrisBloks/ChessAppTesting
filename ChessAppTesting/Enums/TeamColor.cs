@@ -12,11 +12,15 @@ namespace ChessAppTesting.Enums
 
     public static class TeamColorExtensions
     {
-        public static TeamColor GetOpp(TeamColor color) => color switch
+        extension(TeamColor color)
         {
-            TeamColor.White => TeamColor.Black,
-            TeamColor.Black => TeamColor.White,
-            _ => TeamColor.White,
-        };
+            public TeamColor GetOpp() => color switch
+            {
+                TeamColor.White => TeamColor.Black,
+                TeamColor.Black => TeamColor.White,
+                _ => TeamColor.White,
+            };
+        }
+        
     }
 }

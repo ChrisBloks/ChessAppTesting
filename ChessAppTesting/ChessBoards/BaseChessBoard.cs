@@ -16,14 +16,16 @@ namespace ChessAppTesting.ChessBoards
     
 
     // Class to represent the chessboard
-    public class BaseChessBoard
+    public class BaseChessBoard : IBoardView
     {
         // == Properties ============================
         // Pieces
-        public Dictionary<PieceID, Piece> Pieces { get; set; } = new Dictionary<PieceID, Piece>();
+        public Dictionary<PieceID, ChessPiece> Pieces { get; set; } = new Dictionary<PieceID, ChessPiece>();
         private Dictionary<PieceID, Position> PieceLocations { get; set; } = new();
         public List<PieceID> WhitePieces { get; set; } = new List<PieceID>();
         public List<PieceID> BlackPieces { get; set; } = new List<PieceID>();
+        public ChessPiece WhiteKing { get; init; }
+        public ChessPiece BlackKing { get; init; }
         
         // Squares
         public int width;
@@ -35,8 +37,8 @@ namespace ChessAppTesting.ChessBoards
         public bool BlackKingMayCastle { get; set; } = true;
 
         private GameError LastError { get; set; } = GameError.None;
-        private Piece? LastPiece { get; set; } = null;
-        private List<(Piece piece, Move move)> MoveHistory { get; set; } = new();
+        private ChessPiece? LastPiece { get; set; } = null;
+        private List<(ChessPiece piece, Move move)> MoveHistory { get; set; } = new();
 
         private HashSet<IMoveSet>? ActiveMovesets { get; set; } = null;
 
@@ -89,7 +91,7 @@ namespace ChessAppTesting.ChessBoards
             legalMoves = new();
             error = GameError.None;
 
-            Piece? piece;
+            ChessPiece? piece;
             foreach (PieceID pieceID in pieces)
             {
                 if (!Pieces.TryGetValue(pieceID, out piece))
@@ -107,7 +109,7 @@ namespace ChessAppTesting.ChessBoards
         }
 
         public bool TryHandleMovePiece(
-            Piece           moving_piece, 
+            ChessPiece           moving_piece, 
             Move            move,
             out MoveResult  moveResult)
         {
@@ -150,7 +152,7 @@ namespace ChessAppTesting.ChessBoards
         }
 
         public bool TryAddPieceAtPosition(
-            Piece piece,
+            ChessPiece piece,
             Position position,
             out GameError error)
         {
@@ -196,7 +198,7 @@ namespace ChessAppTesting.ChessBoards
 
         public bool TryGetPieceAtPosition(
             Position position,
-            [NotNullWhen(true)] out Piece? piece,
+            [NotNullWhen(true)] out ChessPiece? piece,
             out GameError error)
         {
             if (!TryGetPieceIDAtPosition(position, out PieceID pieceID, out error))
@@ -226,7 +228,7 @@ namespace ChessAppTesting.ChessBoards
 
         public bool TryGetPieceAtPositionUnchecked(
             Position position,
-            [NotNullWhen(true)] out Piece? piece,
+            [NotNullWhen(true)] out ChessPiece? piece,
             out GameError error)
         {
             if (!TryGetPieceIDAtPositionUnchecked(position, out PieceID pieceID, out error))
@@ -247,7 +249,7 @@ namespace ChessAppTesting.ChessBoards
             return pieceID != PieceID.Empty;
         }
 
-        public Piece GetPieceAtPositionUnsafe(Position pos)
+        public ChessPiece GetPieceAtPositionUnsafe(Position pos)
         {
             Board[pos.X, pos.Y].TryGetPiece(out PieceID pieceID);
             return Pieces[pieceID];
@@ -255,7 +257,7 @@ namespace ChessAppTesting.ChessBoards
 
         public bool TryGetPieceByID(
             PieceID pieceID,
-            [NotNullWhen(true)] out Piece? piece,
+            [NotNullWhen(true)] out ChessPiece? piece,
             out GameError error)
         {
             if (!Pieces.TryGetValue(pieceID, out piece))
@@ -298,13 +300,13 @@ namespace ChessAppTesting.ChessBoards
         }
 
 
-        public bool TryGetPiecePosition(Piece piece, out Position pos)
+        public bool TryGetPiecePosition(ChessPiece piece, out Position pos)
             => TryGetPiecePosition(piece.ID, out pos);
 
         public bool TryGetPiecePosition(PieceID id, out Position pos)
             => PieceLocations.TryGetValue(id, out pos);
 
-        private void UpdatePiecePosition(Piece piece, Position? oldPos, Position newPos)
+        private void UpdatePiecePosition(ChessPiece piece, Position? oldPos, Position newPos)
             => UpdatePiecePosition(piece.ID, oldPos, newPos);
 
         private void UpdatePiecePosition(PieceID ID, Position? oldPos, Position newPos)
@@ -318,7 +320,7 @@ namespace ChessAppTesting.ChessBoards
         }
 
         
-        private Position GetPiecePosition(Piece piece)
+        private Position GetPiecePosition(ChessPiece piece)
             => GetPiecePosition(piece.ID);
         public Position GetPiecePosition(PieceID id)
             => PieceLocations[id];
@@ -328,7 +330,7 @@ namespace ChessAppTesting.ChessBoards
 
         private void SetPieceAtPosition(PieceID pieceID, Position position)
             => Board[position.X, position.Y].SetPiece(pieceID);
-        private void SetPieceAtPosition(Piece piece, Position position)
+        private void SetPieceAtPosition(ChessPiece piece, Position position)
             => Board[position.X, position.Y].SetPiece(piece.ID);
 
         public bool IsValidEmptyPosition(Position pos)
@@ -338,16 +340,25 @@ namespace ChessAppTesting.ChessBoards
             return !IsPositionOccupiedUnchecked(pos);
         }
 
-        public bool HasCastlingRights(TeamColor color) => color switch
-        {
-            TeamColor.White => this.WhiteKingMayCastle,
-            TeamColor.Black => this.BlackKingMayCastle,
-            _ => false,
-        };
+        public bool HasCastlingRights(TeamColor color) 
+            => color switch
+            {
+                TeamColor.White => this.WhiteKingMayCastle,
+                TeamColor.Black => this.BlackKingMayCastle,
+                _ => false,
+            };
 
         public bool IsSquareAttacked(Position pos, TeamColor byColor)
             => Pieces.Values.Where(p => p.Color == byColor)
                             .Any(p => p.CouldAttack(pos));
+
+        public ChessPiece GetKing(TeamColor color)
+            => color switch
+            {
+                TeamColor.White => WhiteKing,
+                TeamColor.Black => BlackKing,
+                _ => WhiteKing,
+            };
     }
 
 

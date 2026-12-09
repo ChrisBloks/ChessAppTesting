@@ -10,7 +10,7 @@ using System.Text;
 
 namespace ChessAppTesting.Pieces
 {
-    public class King : Piece
+    public class King : ChessPiece
     {
         [SetsRequiredMembers]
         public King(
@@ -36,7 +36,7 @@ namespace ChessAppTesting.Pieces
             MoveDelta moveDelta = move.ToDelta();
             if (KingMoveSet.GetCastleMoves().Contains(moveDelta))
             {
-                if (!KingMoveSet.IsRookAvailable(this, moveDelta, ParentBoard, out Piece? rook))
+                if (!KingMoveSet.IsRookAvailable(this, moveDelta, ParentBoard, out ChessPiece? rook))
                 {
                     result = new MoveResult(GameError.MoveConditionsNotMet, move);
                     return false;

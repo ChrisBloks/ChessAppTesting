@@ -71,7 +71,7 @@ namespace ChessAppTesting
                     }
 
                     // Create a new piece based on the type and colour
-                    Piece piece = CreatePiece(board, colour, pieceType, x, y);
+                    ChessPiece piece = CreatePiece(board, colour, pieceType, x, y);
                 }
                 catch (Exception ex)
                 {
@@ -82,7 +82,7 @@ namespace ChessAppTesting
             return true;
         }
 
-        public static Piece CreatePiece(BaseChessBoard board, string colour, string pieceType, int x, int y)
+        public static ChessPiece CreatePiece(BaseChessBoard board, string colour, string pieceType, int x, int y)
         {
             if (colour is not "W" and not "B")
             {

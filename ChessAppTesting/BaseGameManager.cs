@@ -58,7 +58,7 @@ namespace ChessAppTesting
         private bool TryHandleMove(MoveAction moveAction, out MoveResult result)
         {
             // Get the piece on the From location
-            if (!Board.TryGetPieceAtPosition(moveAction.Move.From, out Piece? selectedPiece, out GameError error))
+            if (!Board.TryGetPieceAtPosition(moveAction.Move.From, out ChessPiece? selectedPiece, out GameError error))
             {
                 result = new MoveResult(error, moveAction);
                 return false;

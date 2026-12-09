@@ -9,7 +9,7 @@ using System.Text;
 
 namespace ChessAppTesting.Pieces
 {
-    public class Knight : Piece
+    public class Knight : ChessPiece
     {
         [SetsRequiredMembers]
         public Knight(

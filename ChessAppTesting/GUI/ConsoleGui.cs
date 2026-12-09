@@ -63,7 +63,7 @@ namespace ChessAppTesting.GUI
             Console.WriteLine(" A  B  C  D  E  F  G  H ");
         }
 
-        public void DisplayPiece(Pieces.Piece piece, ConsoleColor bg_color)
+        public void DisplayPiece(Pieces.ChessPiece piece, ConsoleColor bg_color)
         {
             WriteColoredText(
                 $"[{GetPieceSymbol(piece.Type)}]",
