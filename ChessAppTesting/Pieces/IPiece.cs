@@ -21,11 +21,19 @@ namespace ChessAppTesting.Pieces
         bool IsLegalAttack(Move move, IBoardView board, out GameError error);
 
         // ==========================================
+        // == Redirects =============================
+        // ==========================================
+        List<Position> GetLegalMoves();
+        List<Position> GetLegalAttacks();
+        bool IsLegalMove(Move move, out GameError error);
+        bool IsLegalAttack(Move move, out GameError error);
+
+        // ==========================================
         // == Getters ===============================
         // ==========================================
         PieceID GetID();
         TeamColor GetColor();
-        PieceType GetType();
+        PieceType GetPieceType();
         Position GetPosition();
         bool HasMoveSet(IMoveSet moveset);
 

@@ -21,14 +21,14 @@ namespace ChessAppTesting.Pieces
         public static int PieceCount { get; private set; } = 0;
 
         // == Properties ============================
-        public BaseChessBoard ParentBoard { get; }
-        public PieceID ID { get; }
-        public TeamColor Color { get; }
-        public PieceType Type { get; } 
-        public Position Position => ParentBoard.GetPiecePosition(ID);
+        private readonly BaseChessBoard ParentBoard;
+        private readonly PieceID ID;
+        private readonly TeamColor Color;
+        private readonly PieceType Type;
+        private Position Position => ParentBoard.GetPiecePosition(ID);
 
         // == Game Logic ============================
-        public List<IMoveSet> PieceMoveSets { get; init; }
+        private List<IMoveSet> PieceMoveSets { get; init; }
 
         public bool hasMoved = false;
 
@@ -56,62 +56,10 @@ namespace ChessAppTesting.Pieces
             PieceCount++;
         }
 
-        // == Methods ===============================
-        // For handling actual moves on the current board
-        internal bool IsLegalMove(
-            Position destination,
-            out GameError error)
-            => IsLegalMove(
-                move: (Position, destination),
-                board: ParentBoard,
-                error: out error);
-
-        // For handling hypothetical moves on virtual boards 
-        internal bool IsLegalMove(
-            Move move,
-            IBoardView board,
-            out GameError error)
-        {
-            error = GameError.None;
-            foreach(IMoveSet moveSet in PieceMoveSets)
-                if (moveSet.IsLegalMove(this, move, board, out error))
-                    return true;
-
-            return false;
-        }
-
-        // ===================================
-        public List<Position> GetLegalMoves() 
-            => GetLegalMoves(
-                Position,
-                ParentBoard);
-
-        public List<Position> GetLegalMoves(
-            Position position,
-            IBoardView board)
-        {
-            return [.. PieceMoveSets
-                    .ConvertAll(moveSet => moveSet.GetLegalMoves(this, position, board))
-                    .SelectMany(moves => moves)];
-        }
-
-        // ===================================
-        public bool TryRegularMove(
-            MoveDelta moveDelta,
-            out MoveResult result)
-            => TryRegularMove(
-                new Move(Position, moveDelta),
-                out result);
-
-        public bool TryRegularMove(
-            Position from,
-            Position to,
-            out MoveResult result) 
-            => TryRegularMove(
-                new Move(from, to),
-                out result);
-
-        public virtual bool TryRegularMove(
+        // ==========================================
+        // == Movement Logic ========================
+        // ==========================================
+        public virtual bool TryMove(
             Move move,
             out MoveResult result)
         {
@@ -131,19 +79,77 @@ namespace ChessAppTesting.Pieces
                 hasMoved = true;
                 return true;
             }
-            return false; 
+            return false;
         }
 
-        public bool HasMoveSet(IMoveSet moveset)
-            => PieceMoveSets.Contains(moveset);
-
-        public bool CouldAttack(Position pos)
-            => CouldAttack(pos, ParentBoard);
-
-        public bool CouldAttack(Position targetPos, IBoardView board)
+        public List<Position> GetLegalMoves(
+            Position position,
+            IBoardView board)
         {
-            Move move = (this.Position, targetPos);
-            return PieceMoveSets.Any(moveset => moveset.IsLegalAttack(this, move, board, out _));
+            return [.. PieceMoveSets
+                    .ConvertAll(moveSet => moveSet.GetLegalMoves(this, position, board))
+                    .SelectMany(moves => moves)];
         }
+
+        public List<Position> GetLegalAttacks(
+            Position position,
+            IBoardView board)
+        {
+            return [..PieceMoveSets
+                    .ConvertAll(moveSet => moveSet.GetLegalAttacks(this, position, board))
+                    .SelectMany(moves => moves)];
+        }
+
+        public bool IsLegalMove(
+            Move move,
+            IBoardView board,
+            out GameError error)
+        {
+            error = GameError.None;
+            foreach (IMoveSet moveSet in PieceMoveSets)
+                if (moveSet.IsLegalMove(this, move, board, out error))
+                    return true;
+
+            return false;
+        }
+
+        public bool IsLegalAttack(
+            Move move,
+            IBoardView board,
+            out GameError error)
+        {
+            error = GameError.None;
+            foreach (IMoveSet moveSet in PieceMoveSets)
+                if (moveSet.IsLegalAttack(this, move, board, out error))
+                    return true;
+
+            return false;
+        }
+
+        // ==========================================
+        // == Redirects =============================
+        // ==========================================
+        public List<Position> GetLegalMoves()
+            => GetLegalMoves(Position, ParentBoard);
+        public List<Position> GetLegalAttacks()
+            => GetLegalAttacks(Position, ParentBoard);
+        public bool IsLegalMove(Move move, out GameError error)
+            => IsLegalMove(move, ParentBoard, out error);
+        public bool IsLegalAttack(Move move, out GameError error)
+            => IsLegalAttack(move, ParentBoard, out error);
+
+        // ==========================================
+        // == Getters ===============================
+        // ==========================================
+        public PieceID GetID()
+            => this.ID;
+        public TeamColor GetColor()
+            => this.Color;
+        public PieceType GetPieceType()
+            => this.Type;
+        public Position GetPosition()
+            => this.Position;
+        public bool HasMoveSet(IMoveSet moveset)
+            => this.PieceMoveSets.Contains(moveset);
     }
 }
