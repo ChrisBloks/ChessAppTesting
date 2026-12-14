@@ -13,23 +13,25 @@ using ChessAppTesting.MoveSets;
 
 namespace ChessAppTesting.ChessBoards
 {
-    
+
 
     // Class to represent the chessboard
     public class BaseChessBoard : IBoardView
     {
         // == Properties ============================
         // Pieces
-        public Dictionary<PieceID, ChessPiece> Pieces { get; set; } = new Dictionary<PieceID, ChessPiece>();
+        public Dictionary<PieceID, IPiece> Pieces { get; set; } = new Dictionary<PieceID, IPiece>();
         private Dictionary<PieceID, Position> PieceLocations { get; set; } = new();
-        public List<PieceID> WhitePieces { get; set; } = new List<PieceID>();
-        public List<PieceID> BlackPieces { get; set; } = new List<PieceID>();
+        public List<PieceID> WhitePieces { get; set; } = [];
+        public List<PieceID> BlackPieces { get; set; } = [];
+        public List<PieceID> WhiteCastleRooks = [];
+        public List<PieceID> BlackCastleRooks = [];
         public ChessPiece WhiteKing { get; init; }
         public ChessPiece BlackKing { get; init; }
-        
+
         // Squares
-        public int width;
-        public int height;
+        private int width;
+        private int height;
         private Square[,] Board { get; set; }
 
         // Game logic information
@@ -38,8 +40,7 @@ namespace ChessAppTesting.ChessBoards
 
         private GameError LastError { get; set; } = GameError.None;
         private ChessPiece? LastPiece { get; set; } = null;
-        private List<(ChessPiece piece, Move move)> MoveHistory { get; set; } = new();
-
+        private List<(IPiece piece, Move move)> MoveHistory { get; set; } = new();
         private HashSet<IMoveSet>? ActiveMovesets { get; set; } = null;
 
         // == Constructors ==========================
@@ -60,8 +61,214 @@ namespace ChessAppTesting.ChessBoards
                 }
             }
         }
+        // ==========================================
+        // == IBoardView Methods ====================
+        // ==========================================
 
-        // == Methods ===============================
+        public int GetHeight()
+            => this.height;
+
+        public int GetWidth()
+            => this.width;
+
+        public bool PositionInBoard(Position position)
+            => position.X >= 0 &&
+                position.X < width &&
+                position.Y >= 0 &&
+                position.Y < height;
+
+        public bool IsPositionOccupied(Position position)
+        {
+            if (!PositionInBoard(position))
+            {
+                LastError = GameError.BoardPositionOutOfBounds;
+                return false;
+            }
+            return IsPositionOccupiedUnsafe(position);
+        }
+
+        public bool IsPositionOccupiedUnsafe(Position position)
+        {
+            return Board[position.X, position.Y].ContainsPiece();
+        }
+
+        public bool TryGetPieceAtPosition(
+            Position position,
+            [NotNullWhen(true)] out IPiece? piece,
+            out GameError error)
+        {
+            if (!TryGetPieceIDAtPosition(position, out PieceID pieceID, out error))
+            {
+                piece = null;
+                return false;
+            }
+            return TryGetPieceByID(pieceID, out piece, out error);
+        }
+
+        public IPiece GetPieceAtPositionUnsafe(Position pos)
+        {
+            Board[pos.X, pos.Y].TryGetPiece(out PieceID pieceID);
+            return Pieces[pieceID];
+        }
+
+        public Position GetKingPosition(TeamColor color)
+            => color switch
+            {
+                TeamColor.White => WhiteKing.Position,
+                TeamColor.Black => BlackKing.Position,
+                _ => (-1,-1),
+            };
+
+        public IEnumerable<IMoveSet> GetMoveSets(TeamColor color)
+            => Pieces
+                .Values
+                .SelectMany(p => p.GetMoveSets())
+                .ToHashSet();
+
+        public bool HasCastlingRights(TeamColor color)
+            => color switch
+            {
+                TeamColor.White => this.WhiteKingMayCastle,
+                TeamColor.Black => this.BlackKingMayCastle,
+                _ => false,
+            };
+
+        public IEnumerable<IPiece> GetCastleRooks(TeamColor color)
+        {
+            return color switch
+            {
+                TeamColor.White => WhiteCastleRooks.Select(id => Pieces[id]),
+                TeamColor.Black => BlackCastleRooks.Select(id => Pieces[id]),
+                _ => [],
+            };
+        }
+
+        public bool IsSquareAttacked(Position pos, TeamColor byColor)
+            => Pieces.Values.Where(p => p.GetColor() == byColor)
+                            .Any(p => p.CanAttack(pos));
+
+        // ==========================================
+        // == Mutation Methods ======================
+        // ==========================================
+
+        public bool TryHandleMovePiece(
+            ChessPiece moving_piece,
+            Move move,
+            out MoveResult moveResult)
+        {
+            if (!PositionInBoard(move.To))
+            {
+                LastError = GameError.BoardPositionOutOfBounds;
+                moveResult = new(LastError, MoveHistory.Last().move);
+                return false;
+            }
+
+            // If this position is occupied, remove the occupying piece from existence
+            if (IsPositionOccupiedUnsafe(move.To))
+            {
+                PieceID takenPieceID = GetPieceIDAtPosition(move.To);
+                switch (Pieces[takenPieceID].GetColor())
+                {
+                    case TeamColor.White:
+                        WhitePieces.Remove(takenPieceID);
+                        break;
+                    case TeamColor.Black:
+                        BlackPieces.Remove(takenPieceID);
+                        break;
+                    default:
+                        break;
+                }
+                Pieces.Remove(takenPieceID);
+                PieceLocations.Remove(takenPieceID);
+                ClearPieceAtPosition(move.To);
+            }
+
+            switch (moving_piece.GetColor())
+            {
+                case TeamColor.White:
+                    if (WhiteCastleRooks.Contains(moving_piece.GetID()))
+                        WhiteCastleRooks.Remove(moving_piece.GetID());
+                    break;
+                case TeamColor.Black:
+                    if (BlackCastleRooks.Contains(moving_piece.GetID()))
+                        BlackCastleRooks.Remove(moving_piece.GetID());
+                    break;
+            }
+            UpdatePiecePosition(
+                piece: moving_piece,
+                oldPos: move.From,
+                newPos: move.To);
+            MoveHistory.Add((moving_piece, move));
+            LastError = GameError.None;
+            moveResult = new(GameError.None, move);
+            return true;
+        }
+
+        public bool TryAddPieceAtPosition(
+            ChessPiece piece,
+            Position position,
+            out GameError error)
+        {
+            if (!PositionInBoard(position))
+            {
+                error = GameError.BoardPositionOutOfBounds;
+                return false;
+            }
+
+            if (IsPositionOccupiedUnsafe(position))
+            {
+                error = GameError.BoardCannotPlacePieceOnOccupiedSquare;
+                return false;
+            }
+
+            if (Pieces.ContainsKey(piece.ID))
+            {
+                error = GameError.BoardCannotAddSamePieceTwice;
+                return false;
+            }
+
+            error = GameError.None;
+            Pieces.Add(piece.ID, piece);
+            switch (piece.Color)
+            {
+                case TeamColor.White:
+                    WhitePieces.Add(piece.ID);
+                    if (piece.GetPieceType() == PieceType.Rook)
+                        WhiteCastleRooks.Add(piece.ID);
+                    break;
+                case TeamColor.Black:
+                    BlackPieces.Add(piece.ID);
+                    if (piece.GetPieceType() == PieceType.Rook)
+                        BlackCastleRooks.Add(piece.ID);
+                    break;
+                default:
+                    break;
+            }
+
+            
+            
+            UpdatePiecePosition(
+                piece: piece,
+                oldPos: null,
+                newPos: position);
+            return true;
+        }
+
+        private void UpdatePiecePosition(ChessPiece piece, Position? oldPos, Position newPos)
+            => UpdatePiecePosition(piece.ID, oldPos, newPos);
+
+        private void UpdatePiecePosition(PieceID ID, Position? oldPos, Position newPos)
+        {
+            if (oldPos != null)
+                ClearPieceAtPosition(oldPos.Value);
+            PieceLocations[ID] = newPos;
+            SetPieceAtPosition(ID, newPos);
+        }
+
+
+        // ==========================================
+        // == Helper Methods ========================
+        // ==========================================
 
         public bool TryGetWhiteMoves(
             out List<(PieceID, Move)> legalMoves,
@@ -88,10 +295,10 @@ namespace ChessAppTesting.ChessBoards
             out List<(PieceID, Move)> legalMoves,
             out GameError error)
         {
-            legalMoves = new();
+            legalMoves = [];
             error = GameError.None;
 
-            ChessPiece? piece;
+            IPiece? piece;
             foreach (PieceID pieceID in pieces)
             {
                 if (!Pieces.TryGetValue(pieceID, out piece))
@@ -99,114 +306,13 @@ namespace ChessAppTesting.ChessBoards
                     error = GameError.BoardCannotFindPieceID;
                     continue;
                 }
-                Position startPos = piece.Position;
+                Position startPos = piece.GetPosition();
                 foreach (Position targetPosition in piece.GetLegalMoves())
                 {
                     legalMoves.Add((pieceID, (startPos, targetPosition)));
                 }
             }
             return error == GameError.None;
-        }
-
-        public bool TryHandleMovePiece(
-            ChessPiece           moving_piece, 
-            Move            move,
-            out MoveResult  moveResult)
-        {
-
-            if (!PositionInBoard(move.To))
-            {
-                LastError = GameError.BoardPositionOutOfBounds;
-                moveResult = new(LastError, MoveHistory.Last().move);
-                return false;
-            }
-
-            // If this position is occupied, remove the occupying piece from existence
-            if (IsPositionOccupiedUnchecked(move.To))
-            {
-                PieceID takenPieceID = GetPieceIDAtPosition(move.To);
-                switch (Pieces[takenPieceID].Color) 
-                {
-                    case TeamColor.White:
-                        WhitePieces.Remove(takenPieceID);
-                        break;
-                    case TeamColor.Black:
-                        BlackPieces.Remove(takenPieceID);
-                        break;
-                    default:
-                        break;
-                }
-                Pieces.Remove(takenPieceID);
-                PieceLocations.Remove(takenPieceID);
-                ClearPieceAtPosition(move.To);
-            }
-
-            UpdatePiecePosition(
-                piece: moving_piece,
-                oldPos: move.From,
-                newPos: move.To);
-            MoveHistory.Add((moving_piece, move));
-            LastError = GameError.None;
-            moveResult = new(GameError.None, move);
-            return true;
-        }
-
-        public bool TryAddPieceAtPosition(
-            ChessPiece piece,
-            Position position,
-            out GameError error)
-        {
-            if (!PositionInBoard(position))
-            {
-                error = GameError.BoardPositionOutOfBounds;
-                return false;
-            }
-
-            if (IsPositionOccupiedUnchecked(position))
-            {
-                error = GameError.BoardCannotPlacePieceOnOccupiedSquare;
-                return false;
-            }
-
-            if (Pieces.ContainsKey(piece.ID))
-            {
-                error = GameError.BoardCannotAddSamePieceTwice;
-                return false;
-            }
-
-            error = GameError.None;
-            Pieces.Add(piece.ID, piece);
-            switch (piece.Color)
-            {
-                case TeamColor.White:
-                    WhitePieces.Add(piece.ID);
-                    break;
-                case TeamColor.Black:
-                    BlackPieces.Add(piece.ID);
-                    break;
-                default:
-                    break;
-            }
-
-            UpdatePiecePosition(
-                piece: piece,
-                oldPos: null,
-                newPos: position);
-            return true;
-        }
-
-
-        public bool TryGetPieceAtPosition(
-            Position position,
-            [NotNullWhen(true)] out ChessPiece? piece,
-            out GameError error)
-        {
-            if (!TryGetPieceIDAtPosition(position, out PieceID pieceID, out error))
-            {
-                piece = null;
-                return false;
-            }
-            return TryGetPieceByID(pieceID, out piece, out error);
         }
 
         public bool TryGetPieceIDAtPosition(
@@ -228,7 +334,7 @@ namespace ChessAppTesting.ChessBoards
 
         public bool TryGetPieceAtPositionUnchecked(
             Position position,
-            [NotNullWhen(true)] out ChessPiece? piece,
+            [NotNullWhen(true)] out IPiece? piece,
             out GameError error)
         {
             if (!TryGetPieceIDAtPositionUnchecked(position, out PieceID pieceID, out error))
@@ -249,15 +355,9 @@ namespace ChessAppTesting.ChessBoards
             return pieceID != PieceID.Empty;
         }
 
-        public ChessPiece GetPieceAtPositionUnsafe(Position pos)
-        {
-            Board[pos.X, pos.Y].TryGetPiece(out PieceID pieceID);
-            return Pieces[pieceID];
-        }
-
         public bool TryGetPieceByID(
             PieceID pieceID,
-            [NotNullWhen(true)] out ChessPiece? piece,
+            [NotNullWhen(true)] out IPiece? piece,
             out GameError error)
         {
             if (!Pieces.TryGetValue(pieceID, out piece))
@@ -269,29 +369,8 @@ namespace ChessAppTesting.ChessBoards
             return true;
         }
 
-        public bool PositionInBoard(Position position)
-            => position.X >= 0 &&
-                position.X < width &&
-                position.Y >= 0 &&
-                position.Y < height;
-
         public bool IsPositionOccupied(int x, int y)
             => IsPositionOccupied(new Position(x, y));
-
-        public bool IsPositionOccupied(Position position)
-        {
-            if (!PositionInBoard(position))
-            {
-                LastError = GameError.BoardPositionOutOfBounds;
-                return false;
-            }
-            return IsPositionOccupiedUnchecked(position);
-        }
-
-        private bool IsPositionOccupiedUnchecked(Position position)
-        {
-            return Board[position.X, position.Y].ContainsPiece();
-        }
 
         private PieceID GetPieceIDAtPosition(Position position)
         {
@@ -299,69 +378,27 @@ namespace ChessAppTesting.ChessBoards
             return pieceID;
         }
 
-
         public bool TryGetPiecePosition(ChessPiece piece, out Position pos)
             => TryGetPiecePosition(piece.ID, out pos);
-
         public bool TryGetPiecePosition(PieceID id, out Position pos)
             => PieceLocations.TryGetValue(id, out pos);
-
-        private void UpdatePiecePosition(ChessPiece piece, Position? oldPos, Position newPos)
-            => UpdatePiecePosition(piece.ID, oldPos, newPos);
-
-        private void UpdatePiecePosition(PieceID ID, Position? oldPos, Position newPos)
-        {
-            if(oldPos != null)
-            {
-                ClearPieceAtPosition(oldPos.Value);
-            }
-            PieceLocations[ID] = newPos;
-            SetPieceAtPosition(ID, newPos);
-        }
-
-        
         private Position GetPiecePosition(ChessPiece piece)
             => GetPiecePosition(piece.ID);
         public Position GetPiecePosition(PieceID id)
             => PieceLocations[id];
-
         private void ClearPieceAtPosition(Position position)
             => Board[position.X, position.Y].ClearPiece();
-
         private void SetPieceAtPosition(PieceID pieceID, Position position)
             => Board[position.X, position.Y].SetPiece(pieceID);
         private void SetPieceAtPosition(ChessPiece piece, Position position)
             => Board[position.X, position.Y].SetPiece(piece.ID);
-
-        public bool IsValidEmptyPosition(Position pos)
+        public bool IsVacantPosition(Position pos)
         {
             if (!PositionInBoard(pos))
                 return false;
-            return !IsPositionOccupiedUnchecked(pos);
+            return !IsPositionOccupiedUnsafe(pos);
         }
-
-        public bool HasCastlingRights(TeamColor color) 
-            => color switch
-            {
-                TeamColor.White => this.WhiteKingMayCastle,
-                TeamColor.Black => this.BlackKingMayCastle,
-                _ => false,
-            };
-
-        public bool IsSquareAttacked(Position pos, TeamColor byColor)
-            => Pieces.Values.Where(p => p.Color == byColor)
-                            .Any(p => p.CouldAttack(pos));
-
-        public ChessPiece GetKing(TeamColor color)
-            => color switch
-            {
-                TeamColor.White => WhiteKing,
-                TeamColor.Black => BlackKing,
-                _ => WhiteKing,
-            };
     }
-
-
 }
 
     

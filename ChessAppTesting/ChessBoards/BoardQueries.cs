@@ -16,7 +16,7 @@ namespace ChessAppTesting.ChessBoards
             {
                 foreach (IMoveSet moveSet in board.GetMoveSets(byColor))
                     foreach (Position attackPosition in moveSet.GetSquaresAttacking(target, board))
-                        if (board.TryGetPieceAtPositionUnsafe(attackPosition, out IPiece? piece)
+                        if (board.TryGetPieceAtPosition(attackPosition, out IPiece? piece, out _)
                             && piece.GetColor() == byColor
                             && piece.HasMoveSet(moveSet))
                             return true;

@@ -18,11 +18,14 @@ namespace ChessAppTesting.ChessBoards
         bool IsPositionOccupiedUnsafe(Position p);
         bool TryGetPieceAtPosition(
             Position p,
-            [NotNullWhen(true)] out IPiece? piece);
-        bool TryGetPieceAtPositionUnsafe(
-            Position p,
-            [NotNullWhen(true)] out IPiece? piece);
-        Position GetKingPosition(TeamColor color);
+            [NotNullWhen(true)] out IPiece? piece,
+            out GameError error);
+        IPiece GetPieceAtPositionUnsafe(
+            Position p);
         IEnumerable<IMoveSet> GetMoveSets(TeamColor color);
+        Position GetKingPosition(TeamColor color);
+        bool HasCastlingRights(TeamColor color);
+        IEnumerable<IPiece> GetCastleRooks(TeamColor color);
+        bool IsSquareAttacked(Position pos, TeamColor byColor);
     }
 }

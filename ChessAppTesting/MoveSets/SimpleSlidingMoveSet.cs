@@ -113,7 +113,7 @@ namespace ChessAppTesting.MoveSets
             for (int dist = 1; dist < maxDist; dist++)
             {
                 Position tempPos = startPos + direction * dist;
-                if (!board.IsValidEmptyPosition(tempPos))
+                if (!board.IsVacantPosition(tempPos))
                 {
                     error = GameError.MovePathBlocked;
                     return false;
@@ -151,7 +151,7 @@ namespace ChessAppTesting.MoveSets
             for (int dist = 1; dist < maxDist; dist++)
             {
                 Position tempPos = startPos + direction * dist;
-                if (!board.IsValidEmptyPosition(tempPos))
+                if (!board.IsVacantPosition(tempPos))
                 {
                     error = GameError.MovePathBlocked;
                     return false;

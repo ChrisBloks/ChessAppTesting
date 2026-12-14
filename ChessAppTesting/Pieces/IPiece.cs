@@ -19,6 +19,7 @@ namespace ChessAppTesting.Pieces
         List<Position> GetLegalAttacks(Position position, IBoardView board);
         bool IsLegalMove(Move move, IBoardView board, out GameError error);
         bool IsLegalAttack(Move move, IBoardView board, out GameError error);
+        bool HasMoveSet(IMoveSet moveset);
 
         // ==========================================
         // == Redirects =============================
@@ -27,6 +28,7 @@ namespace ChessAppTesting.Pieces
         List<Position> GetLegalAttacks();
         bool IsLegalMove(Move move, out GameError error);
         bool IsLegalAttack(Move move, out GameError error);
+        bool CanAttack(Position pos);
 
         // ==========================================
         // == Getters ===============================
@@ -35,7 +37,15 @@ namespace ChessAppTesting.Pieces
         TeamColor GetColor();
         PieceType GetPieceType();
         Position GetPosition();
-        bool HasMoveSet(IMoveSet moveset);
+        IEnumerable<IMoveSet> GetMoveSets();
+    }
 
+    public static class IPieceExtensions
+    {
+        extension(IPiece p1)
+        {
+            public MoveDelta GetDelta(IPiece p2)
+                => p1.GetPosition() - p2.GetPosition();
+        }
     }
 }
