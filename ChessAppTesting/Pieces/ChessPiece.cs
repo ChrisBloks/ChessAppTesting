@@ -21,14 +21,14 @@ namespace ChessAppTesting.Pieces
         public static int PieceCount { get; private set; } = 0;
 
         // == Properties ============================
-        private readonly BaseChessBoard ParentBoard;
-        private readonly PieceID ID;
-        private readonly TeamColor Color;
-        private readonly PieceType Type;
-        private Position Position => ParentBoard.GetPiecePosition(ID);
+        internal readonly BaseChessBoard ParentBoard;
+        internal readonly PieceID ID;
+        internal readonly TeamColor Color;
+        internal readonly PieceType Type;
+        internal Position Position => ParentBoard.GetPiecePosition(ID);
 
         // == Game Logic ============================
-        private List<IMoveSet> PieceMoveSets { get; init; }
+        internal List<IMoveSet> PieceMoveSets { get; init; }
 
         public bool hasMoved = false;
 

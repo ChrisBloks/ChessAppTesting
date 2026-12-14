@@ -22,7 +22,7 @@ namespace ChessAppTesting.Pieces
 
         }
 
-        public override bool TryRegularMove(Move move, out MoveResult result)
+        public override bool TryMove(Move move, out MoveResult result)
         {
             if (!IsLegalMove(
                 move,

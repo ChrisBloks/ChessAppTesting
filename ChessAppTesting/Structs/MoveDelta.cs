@@ -37,5 +37,11 @@ namespace ChessAppTesting.Structs
 
         public MoveDelta Normalized()
             => this / Utils.GCD(this);
+
+        public MoveDelta FlipHorizontally()
+            => new(Dx, Dy * -1);
+
+        public MoveDelta FlipVertically()
+            => new(Dx * -1, Dy);
     }
 }

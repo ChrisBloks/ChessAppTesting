@@ -45,7 +45,7 @@ namespace ChessAppTesting.MoveSets
             out GameError error);
 
         public abstract IEnumerable<Position> GetSquaresAttacking(
-            Position pos,
+            Position targetPos,
             IBoardView board);
     }
 

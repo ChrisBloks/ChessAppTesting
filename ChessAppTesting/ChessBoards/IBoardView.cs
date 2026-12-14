@@ -11,6 +11,8 @@ namespace ChessAppTesting.ChessBoards
 {
     public interface IBoardView
     {
+        int GetHeight();
+        int GetWidth();
         bool PositionInBoard(Position p);
         bool IsPositionOccupied(Position p);
         bool IsPositionOccupiedUnsafe(Position p);
