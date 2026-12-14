@@ -10,6 +10,7 @@ using ChessAppTesting.Enums;
 using ChessAppTesting.Records;
 using ChessAppTesting.Structs;
 using ChessAppTesting.MoveSets;
+using System.Drawing;
 
 namespace ChessAppTesting.ChessBoards
 {
@@ -20,14 +21,14 @@ namespace ChessAppTesting.ChessBoards
     {
         // == Properties ============================
         // Pieces
-        public Dictionary<PieceID, IPiece> Pieces { get; set; } = new Dictionary<PieceID, IPiece>();
-        private Dictionary<PieceID, Position> PieceLocations { get; set; } = new();
-        public List<PieceID> WhitePieces { get; set; } = [];
-        public List<PieceID> BlackPieces { get; set; } = [];
-        public List<PieceID> WhiteCastleRooks = [];
-        public List<PieceID> BlackCastleRooks = [];
-        public ChessPiece WhiteKing { get; init; }
-        public ChessPiece BlackKing { get; init; }
+        public Dictionary<PieceID, IPiece> Pieces { get; set; } = [];
+        private Dictionary<PieceID, Position> PieceLocations { get; set; } = [];
+        public HashSet<PieceID> WhitePieces { get; set; } = [];
+        public HashSet<PieceID> BlackPieces { get; set; } = [];
+        public HashSet<PieceID> WhiteCastleRooks = [];
+        public HashSet<PieceID> BlackCastleRooks = [];
+        public ChessPiece? WhiteKing { get; init; }
+        public ChessPiece? BlackKing { get; init; }
 
         // Squares
         private int width;
@@ -71,6 +72,23 @@ namespace ChessAppTesting.ChessBoards
         public int GetWidth()
             => this.width;
 
+        public IReadOnlyDictionary<PieceID, IPiece> GetPieces()
+            => Pieces;
+        public IReadOnlyDictionary<PieceID, IPiece> GetPieces(TeamColor color)
+        {
+            HashSet<PieceID> idList = color switch
+            {
+                TeamColor.White => WhitePieces,
+                TeamColor.Black => BlackPieces,
+                _ => [],
+            };
+
+            Dictionary<PieceID, IPiece> result = new(idList.Count);
+            foreach (var id in idList)
+                result[id] = Pieces[id];
+            return result;
+        }
+
         public bool PositionInBoard(Position position)
             => position.X >= 0 &&
                 position.X < width &&
@@ -111,13 +129,12 @@ namespace ChessAppTesting.ChessBoards
             return Pieces[pieceID];
         }
 
-        public Position GetKingPosition(TeamColor color)
-            => color switch
-            {
-                TeamColor.White => WhiteKing.Position,
-                TeamColor.Black => BlackKing.Position,
-                _ => (-1,-1),
-            };
+        public Position? GetKingPosition(TeamColor color) => color switch
+        {
+            TeamColor.White => WhiteKing?.Position,
+            TeamColor.Black => BlackKing?.Position,
+            _ => throw new ArgumentOutOfRangeException(nameof(color))
+        };
 
         public IEnumerable<IMoveSet> GetMoveSets(TeamColor color)
             => Pieces
@@ -142,10 +159,6 @@ namespace ChessAppTesting.ChessBoards
                 _ => [],
             };
         }
-
-        public bool IsSquareAttacked(Position pos, TeamColor byColor)
-            => Pieces.Values.Where(p => p.GetColor() == byColor)
-                            .Any(p => p.CanAttack(pos));
 
         // ==========================================
         // == Mutation Methods ======================
@@ -186,11 +199,15 @@ namespace ChessAppTesting.ChessBoards
             switch (moving_piece.GetColor())
             {
                 case TeamColor.White:
-                    if (WhiteCastleRooks.Contains(moving_piece.GetID()))
+                    if (moving_piece.GetPieceType() == PieceType.King)
+                        WhiteKingMayCastle = false;
+                    else if (WhiteCastleRooks.Contains(moving_piece.GetID()))
                         WhiteCastleRooks.Remove(moving_piece.GetID());
                     break;
                 case TeamColor.Black:
-                    if (BlackCastleRooks.Contains(moving_piece.GetID()))
+                    if (moving_piece.GetPieceType() == PieceType.King)
+                        BlackKingMayCastle = false;
+                    else if (BlackCastleRooks.Contains(moving_piece.GetID()))
                         BlackCastleRooks.Remove(moving_piece.GetID());
                     break;
             }
@@ -291,7 +308,7 @@ namespace ChessAppTesting.ChessBoards
         }
 
         public bool TryGetLegalMoves(
-            List<PieceID> pieces,
+            IEnumerable<PieceID> pieces,
             out List<(PieceID, Move)> legalMoves,
             out GameError error)
         {

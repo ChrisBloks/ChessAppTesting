@@ -13,6 +13,8 @@ namespace ChessAppTesting.ChessBoards
     {
         int GetHeight();
         int GetWidth();
+        IReadOnlyDictionary<PieceID, IPiece> GetPieces();
+        IReadOnlyDictionary<PieceID, IPiece> GetPieces(TeamColor color);
         bool PositionInBoard(Position p);
         bool IsPositionOccupied(Position p);
         bool IsPositionOccupiedUnsafe(Position p);
@@ -20,12 +22,10 @@ namespace ChessAppTesting.ChessBoards
             Position p,
             [NotNullWhen(true)] out IPiece? piece,
             out GameError error);
-        IPiece GetPieceAtPositionUnsafe(
-            Position p);
+        IPiece GetPieceAtPositionUnsafe(Position p);
         IEnumerable<IMoveSet> GetMoveSets(TeamColor color);
-        Position GetKingPosition(TeamColor color);
+        Position? GetKingPosition(TeamColor color);
         bool HasCastlingRights(TeamColor color);
         IEnumerable<IPiece> GetCastleRooks(TeamColor color);
-        bool IsSquareAttacked(Position pos, TeamColor byColor);
     }
 }
