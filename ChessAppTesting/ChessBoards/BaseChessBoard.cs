@@ -166,7 +166,7 @@ namespace ChessAppTesting.ChessBoards
         // ==========================================
 
         public bool TryHandleMovePiece(
-            ChessPiece moving_piece,
+            IPiece moving_piece,
             Move move,
             out MoveResult moveResult)
         {
@@ -197,19 +197,19 @@ namespace ChessAppTesting.ChessBoards
                 ClearPieceAtPosition(move.To);
             }
 
-            switch (moving_piece.GetColor())
+            switch (moving_piece.Color)
             {
                 case TeamColor.White:
-                    if (moving_piece.GetPieceType() == PieceType.King)
+                    if (moving_piece.PieceType == PieceType.King)
                         WhiteKingMayCastle = false;
-                    else if (WhiteCastleRooks.Contains(moving_piece.GetID()))
-                        WhiteCastleRooks.Remove(moving_piece.GetID());
+                    else if (WhiteCastleRooks.Contains(moving_piece.ID))
+                        WhiteCastleRooks.Remove(moving_piece.ID);
                     break;
                 case TeamColor.Black:
-                    if (moving_piece.GetPieceType() == PieceType.King)
+                    if (moving_piece.PieceType == PieceType.King)
                         BlackKingMayCastle = false;
-                    else if (BlackCastleRooks.Contains(moving_piece.GetID()))
-                        BlackCastleRooks.Remove(moving_piece.GetID());
+                    else if (BlackCastleRooks.Contains(moving_piece.ID))
+                        BlackCastleRooks.Remove(moving_piece.ID);
                     break;
             }
             UpdatePiecePosition(
@@ -272,7 +272,7 @@ namespace ChessAppTesting.ChessBoards
             return true;
         }
 
-        private void UpdatePiecePosition(ChessPiece piece, Position? oldPos, Position newPos)
+        private void UpdatePiecePosition(IPiece piece, Position? oldPos, Position newPos)
             => UpdatePiecePosition(piece.ID, oldPos, newPos);
 
         private void UpdatePiecePosition(PieceID ID, Position? oldPos, Position newPos)

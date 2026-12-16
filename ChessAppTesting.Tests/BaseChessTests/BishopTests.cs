@@ -25,7 +25,7 @@ namespace ChessAppTesting.Tests.BaseChessTests
             Assert.True(
                 board.TryGetPieceAtPosition(
                     (0, 0),
-                    out ChessPiece? mystery_piece,
+                    out IPiece? mystery_piece,
                     out GameError error),
                 GameErrorExtensions.ToString(error));
             Assert.Equal(bishop, mystery_piece);
@@ -37,7 +37,7 @@ namespace ChessAppTesting.Tests.BaseChessTests
         {
             GameError error;
             MoveDelta moveDelta;
-            ChessPiece? mysteryPiece;
+            IPiece? mysteryPiece;
 
             BaseChessBoard board = new BaseChessBoard(5, 5);
             var bishop = new Bishop(
@@ -47,7 +47,7 @@ namespace ChessAppTesting.Tests.BaseChessTests
 
             // First move
             moveDelta = (3, 3);
-            bishop.TryRegularMove(
+            bishop.TryMove(
                 moveDelta: moveDelta,
                 result: out _);
 
@@ -62,7 +62,7 @@ namespace ChessAppTesting.Tests.BaseChessTests
 
             // Second move
             moveDelta = (1, -1);
-            bishop.TryRegularMove(
+            bishop.TryMove(
                  moveDelta: moveDelta,
                  result: out _);
 
@@ -77,7 +77,7 @@ namespace ChessAppTesting.Tests.BaseChessTests
 
             // Third move
             moveDelta = (-2, -2);
-            bishop.TryRegularMove(
+            bishop.TryMove(
                  moveDelta: moveDelta,
                  result: out _);
 
@@ -92,7 +92,7 @@ namespace ChessAppTesting.Tests.BaseChessTests
 
             // Fourth move
             moveDelta = (-2, 2);
-            bishop.TryRegularMove(
+            bishop.TryMove(
                  moveDelta: moveDelta,
                  result: out _);
 
@@ -119,25 +119,25 @@ namespace ChessAppTesting.Tests.BaseChessTests
 
             // First move
             moveDelta = (1, 0);
-            Assert.False(bishop.TryRegularMove(
+            Assert.False(bishop.TryMove(
                  moveDelta: moveDelta,
                  result: out _));
             Assert.Equal((2, 2), bishop.Position);
 
             moveDelta = (0, -1);
-            Assert.False(bishop.TryRegularMove(
+            Assert.False(bishop.TryMove(
                  moveDelta: moveDelta,
                  result: out _));
             Assert.Equal((2, 2), bishop.Position);
 
             moveDelta = (-1, 0);
-            Assert.False(bishop.TryRegularMove(
+            Assert.False(bishop.TryMove(
                  moveDelta: moveDelta,
                  result: out _));
             Assert.Equal((2, 2), bishop.Position);
 
             moveDelta = (0, 1);
-            Assert.False(bishop.TryRegularMove(
+            Assert.False(bishop.TryMove(
                  moveDelta: moveDelta,
                  result: out _));
             Assert.Equal((2, 2), bishop.Position);
@@ -149,7 +149,7 @@ namespace ChessAppTesting.Tests.BaseChessTests
         {
             GameError error;
             MoveDelta moveDelta;
-            ChessPiece? mysteryPiece;
+            IPiece? mysteryPiece;
 
             BaseChessBoard board = new BaseChessBoard(7, 7);
             var bishop = new Bishop(
@@ -178,7 +178,7 @@ namespace ChessAppTesting.Tests.BaseChessTests
 
             // First move
             moveDelta = (2, 2);
-            Assert.False(bishop.TryRegularMove(
+            Assert.False(bishop.TryMove(
                 moveDelta: moveDelta,
                 result: out _));
             Assert.Equal((3, 3), bishop.Position);
@@ -192,7 +192,7 @@ namespace ChessAppTesting.Tests.BaseChessTests
 
             // second move
             moveDelta = (3, -3);
-            Assert.False(bishop.TryRegularMove(
+            Assert.False(bishop.TryMove(
                 moveDelta: moveDelta,
                 result: out _));
             Assert.Equal((3, 3), bishop.Position);
@@ -206,7 +206,7 @@ namespace ChessAppTesting.Tests.BaseChessTests
 
             // third move
             moveDelta = (-3, -3);
-            Assert.False(bishop.TryRegularMove(
+            Assert.False(bishop.TryMove(
                 moveDelta: moveDelta,
                 result: out _));
             Assert.Equal((3, 3), bishop.Position);
@@ -220,7 +220,7 @@ namespace ChessAppTesting.Tests.BaseChessTests
 
             // Fourth move
             moveDelta = (-3, 3);
-            Assert.False(bishop.TryRegularMove(
+            Assert.False(bishop.TryMove(
                 moveDelta: moveDelta,
                 result: out _));
             Assert.Equal((3, 3), bishop.Position);
@@ -239,7 +239,7 @@ namespace ChessAppTesting.Tests.BaseChessTests
             GameError error;
             MoveResult result;
             MoveDelta moveDelta;
-            ChessPiece? mysteryPiece;
+            IPiece? mysteryPiece;
 
             BaseChessBoard board = new BaseChessBoard(5, 5);
             var bishop = new Bishop(
@@ -265,7 +265,7 @@ namespace ChessAppTesting.Tests.BaseChessTests
 
             moveDelta = (3, 3);
             Assert.True(
-                bishop.TryRegularMove(
+                bishop.TryMove(
                     moveDelta: moveDelta,
                     result: out result),
                 result.Message);
@@ -281,7 +281,7 @@ namespace ChessAppTesting.Tests.BaseChessTests
 
             moveDelta = (1, -1);
             Assert.True(
-                bishop.TryRegularMove(
+                bishop.TryMove(
                     moveDelta: moveDelta,
                     result: out result),
                 result.Message);
@@ -302,7 +302,7 @@ namespace ChessAppTesting.Tests.BaseChessTests
             GameError error;
             MoveResult result;
             MoveDelta moveDelta;
-            ChessPiece? mysteryPiece;
+            IPiece? mysteryPiece;
 
             BaseChessBoard board = new BaseChessBoard(5, 5);
             var bishop = new Bishop(
@@ -328,7 +328,7 @@ namespace ChessAppTesting.Tests.BaseChessTests
 
             moveDelta = (-3, -3);
             Assert.False(
-                bishop.TryRegularMove(
+                bishop.TryMove(
                     moveDelta: moveDelta,
                     result: out result),
                 result.Message);
@@ -344,7 +344,7 @@ namespace ChessAppTesting.Tests.BaseChessTests
 
             moveDelta = (1, -1);
             Assert.False(
-                bishop.TryRegularMove(
+                bishop.TryMove(
                     moveDelta: moveDelta,
                     result: out result),
                 result.Message);

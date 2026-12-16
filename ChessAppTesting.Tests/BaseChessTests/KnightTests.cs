@@ -21,7 +21,7 @@ namespace ChessAppTesting.Tests.BaseChessTests
             Assert.True(
                 board.TryGetPieceAtPosition(
                     position: (0, 0),
-                    piece: out ChessPiece? mystery_piece,
+                    piece: out IPiece? mystery_piece,
                     error: out error),
                 GameErrorExtensions.ToString(error));
             Assert.Equal(knight, mystery_piece);
@@ -48,7 +48,7 @@ namespace ChessAppTesting.Tests.BaseChessTests
             var knight = new Knight(board, TeamColor.White, (2, 2));
 
             Assert.True(
-                knight.TryRegularMove((dx, dy), out result),
+                knight.TryMove((dx, dy), out result),
                 result.Message);
         }
 
@@ -73,7 +73,7 @@ namespace ChessAppTesting.Tests.BaseChessTests
             var knight = new Knight(board, TeamColor.White, (3, 3));
 
             Assert.False(
-                knight.TryRegularMove((dx, dy), out result),
+                knight.TryMove((dx, dy), out result),
                 result.Message);
         }
 
@@ -92,7 +92,7 @@ namespace ChessAppTesting.Tests.BaseChessTests
             MoveDelta[] moves = [(1, 2), (1, -2), (-2, 1)];
             foreach (MoveDelta move in moves)
                 Assert.True(
-                    knight.TryRegularMove(move, out result),
+                    knight.TryMove(move, out result),
                     result.Message);
         }
 
@@ -111,7 +111,7 @@ namespace ChessAppTesting.Tests.BaseChessTests
             MoveDelta[] moves = [(1, 2), (2, 1)];
             foreach (MoveDelta move in moves)
                 Assert.False(
-                    knight.TryRegularMove(move, out result),
+                    knight.TryMove(move, out result),
                     result.Message);
         }
     }

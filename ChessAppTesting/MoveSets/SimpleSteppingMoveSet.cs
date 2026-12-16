@@ -12,8 +12,14 @@ namespace ChessAppTesting.MoveSets
 {
     internal class SimpleSteppingMoveSet : IMoveSet
     {
+        // ==========================================
+        // == Properties ============================
+        // ==========================================
         private readonly MoveDelta[] _directions;
 
+        // ==========================================
+        // == Constructors ==========================
+        // ==========================================
         public SimpleSteppingMoveSet(MoveDelta[] directions)
         {
             ArgumentNullException.ThrowIfNull(directions);
@@ -22,7 +28,47 @@ namespace ChessAppTesting.MoveSets
             _directions = (MoveDelta[])directions.Clone();
         }
 
-        public List<Position> GetLegalAttacks(ChessPiece piece, Position pos, BaseChessBoard board)
+        // ==========================================
+        // == IMoveSet methods ======================
+        // ==========================================
+        public IEnumerable<Position> GetLegalMoves(
+            IPiece piece,
+            Position pos,
+            IBoardView board)
+        {
+            List<Position> legalMoves = [];
+            Position startPos = piece.Position;
+            foreach (MoveDelta dir in _directions)
+            {
+                Position targetPosition = startPos + dir;
+
+                if (!board.PositionInBoard(targetPosition))
+                {
+                    break;
+                }
+
+                if (board.TryGetPieceAtPosition(
+                    targetPosition,
+                    out IPiece? otherPiece,
+                    out _))
+                {
+                    // Cannot take own pieces
+                    if (otherPiece.Color != piece.Color)
+                    {
+                        legalMoves.Add(targetPosition);
+                    }
+                    break;
+                }
+                legalMoves.Add(targetPosition);
+            }
+
+            return legalMoves;
+        }
+
+        public IEnumerable<Position> GetLegalAttacks(
+            IPiece piece, 
+            Position pos, 
+            IBoardView board)
         {
             List<Position> legalMoves = [];
             Position startPos = piece.Position;
@@ -43,67 +89,10 @@ namespace ChessAppTesting.MoveSets
             return legalMoves;
         }
 
-        public List<Position> GetLegalMoves(
-            ChessPiece piece,
-            Position pos,
-            BaseChessBoard board)
-        {
-            List<Position> legalMoves = [];
-            Position startPos = piece.Position;
-            foreach (MoveDelta dir in _directions)
-            {
-                Position targetPosition = startPos + dir;
-
-                if (!board.PositionInBoard(targetPosition))
-                {
-                    break;
-                }
-
-                if (board.TryGetPieceAtPosition(
-                    position: targetPosition,
-                    out ChessPiece? otherPiece,
-                    out _))
-                {
-                    // Cannot take own pieces
-                    if (otherPiece.Color != piece.Color)
-                    {
-                        legalMoves.Add(targetPosition);
-                    }
-                    break;
-                }
-                legalMoves.Add(targetPosition);
-            }
-
-            return legalMoves;
-        }
-
-        public bool IsLegalAttack(ChessPiece piece, MoveDelta moveDelta, BaseChessBoard board, out GameError error)
-            => IsLegalAttack(piece, (piece.Position, piece.Position + moveDelta), moveDelta, board, out error);
-
-        public bool IsLegalAttack(ChessPiece piece, Move move, BaseChessBoard board, out GameError error)
-            => IsLegalAttack(piece, move, move.ToDelta(), board, out error);
-
-        private bool IsLegalAttack(ChessPiece piece, Move move, MoveDelta moveDelta, BaseChessBoard board, out GameError error)
-        {
-            if (!_directions.Contains(moveDelta))
-            {
-                error = GameError.InvalidMoveForThisPiece;
-                return false;
-            }
-
-            if (!board.PositionInBoard(move.To))
-            {
-                error = GameError.MoveOutOfBounds;
-                return false;
-            }
-            error = GameError.None;
-            return true;
-        }
-
         public bool IsLegalMove(
-            ChessPiece piece,
+            IPiece piece,
             MoveDelta moveDelta,
-            BaseChessBoard board,
+            IBoardView board,
             out GameError error)
         {
             if (!_directions.Contains(moveDelta))
@@ -120,14 +109,14 @@ namespace ChessAppTesting.MoveSets
                 return false;
             }
 
-            if (board.TryGetPieceAtPositionUnchecked(
-                targetPos,
-                out ChessPiece? otherPiece,
-                out _)
-                && piece.Color == otherPiece.Color)
+            if (board.IsPositionOccupiedUnsafe(targetPos))
             {
-                error = GameError.CannotTakeOwnPiece;
-                return false;
+                IPiece otherPiece = board.GetPieceAtPositionUnsafe(targetPos);
+                if (otherPiece.Color == piece.Color)
+                {
+                    error = GameError.CannotTakeOwnPiece;
+                    return false;
+                }
             }
 
             error = GameError.None;
@@ -135,14 +124,63 @@ namespace ChessAppTesting.MoveSets
         }
 
         public bool IsLegalMove(
-            ChessPiece piece,
+            IPiece piece,
             Move move,
-            BaseChessBoard board,
+            IBoardView board,
             out GameError error)
             => IsLegalMove(
                 piece,
                 move.ToDelta(),
                 board,
                 out error);
+
+        public bool IsLegalAttack(
+            IPiece piece, 
+            MoveDelta moveDelta, 
+            IBoardView board, 
+            out GameError error)
+            => IsLegalAttack(piece, (piece.Position, piece.Position + moveDelta), moveDelta, board, out error);
+
+        public bool IsLegalAttack(
+            IPiece piece, 
+            Move move, 
+            IBoardView board, 
+            out GameError error)
+            => IsLegalAttack(piece, move, move.ToDelta(), board, out error);
+
+        private bool IsLegalAttack(
+            IPiece piece, 
+            Move move, 
+            MoveDelta moveDelta, 
+            IBoardView board, 
+            out GameError error)
+        {
+            if (!_directions.Contains(moveDelta))
+            {
+                error = GameError.InvalidMoveForThisPiece;
+                return false;
+            }
+
+            if (!board.PositionInBoard(move.To))
+            {
+                error = GameError.MoveOutOfBounds;
+                return false;
+            }
+            error = GameError.None;
+            return true;
+        }
+
+        public IEnumerable<Position> GetSquaresAttacking(
+            Position targetPos,
+            IBoardView board)
+        {
+            foreach (MoveDelta moveDelta in _directions)
+            {
+                Position attackingPos = targetPos + moveDelta;
+                if (board.PositionInBoard(attackingPos))
+                    yield return attackingPos;
+            }
+        }
+
     }
 }

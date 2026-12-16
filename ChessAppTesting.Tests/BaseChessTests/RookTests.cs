@@ -25,7 +25,7 @@ namespace ChessAppTesting.Tests.BaseChessTests
             Assert.True(
                 board.TryGetPieceAtPosition(
                     (0, 0),
-                        out ChessPiece? mystery_piece,
+                        out IPiece? mystery_piece,
                         out GameError error),
                     GameErrorExtensions.ToString(error));
             Assert.Equal(rook, mystery_piece);
@@ -36,7 +36,7 @@ namespace ChessAppTesting.Tests.BaseChessTests
         {
             GameError error;
             MoveDelta moveDelta;
-            ChessPiece? mysteryPiece;
+            IPiece? mysteryPiece;
 
             BaseChessBoard board = new BaseChessBoard(5, 5);
             var rook = new Rook(
@@ -46,7 +46,7 @@ namespace ChessAppTesting.Tests.BaseChessTests
 
             // First move
             moveDelta = (4, 0);
-            rook.TryRegularMove(
+            rook.TryMove(
                 moveDelta: moveDelta,
                 result: out _);
 
@@ -61,7 +61,7 @@ namespace ChessAppTesting.Tests.BaseChessTests
 
             // Second move
             moveDelta = (0, 4);
-            rook.TryRegularMove(
+            rook.TryMove(
                 moveDelta: moveDelta,
                 result: out _);
 
@@ -76,7 +76,7 @@ namespace ChessAppTesting.Tests.BaseChessTests
 
             // Third move
             moveDelta = (-4, 0);
-            rook.TryRegularMove(
+            rook.TryMove(
                 moveDelta: moveDelta,
                 result: out _);
 
@@ -91,7 +91,7 @@ namespace ChessAppTesting.Tests.BaseChessTests
 
             // Fourth move
             moveDelta = (0, -4);
-            rook.TryRegularMove(
+            rook.TryMove(
                 moveDelta: moveDelta,
                 result: out _);
 
@@ -118,25 +118,25 @@ namespace ChessAppTesting.Tests.BaseChessTests
 
             // First move
             moveDelta = (1, 1);
-            Assert.False(rook.TryRegularMove(
+            Assert.False(rook.TryMove(
                  moveDelta: moveDelta,
                  result: out _));
             Assert.Equal((2, 2), rook.Position);
 
             moveDelta = (1, -1);
-            Assert.False(rook.TryRegularMove(
+            Assert.False(rook.TryMove(
                  moveDelta: moveDelta,
                  result: out _));
             Assert.Equal((2, 2), rook.Position);
 
             moveDelta = (-1, -1);
-            Assert.False(rook.TryRegularMove(
+            Assert.False(rook.TryMove(
                  moveDelta: moveDelta,
                  result: out _));
             Assert.Equal((2, 2), rook.Position);
 
             moveDelta = (-2, 2);
-            Assert.False(rook.TryRegularMove(
+            Assert.False(rook.TryMove(
                  moveDelta: moveDelta,
                  result: out _));
             Assert.Equal((2, 2), rook.Position);
@@ -148,7 +148,7 @@ namespace ChessAppTesting.Tests.BaseChessTests
         {
             GameError error;
             MoveDelta moveDelta;
-            ChessPiece? mysteryPiece;
+            IPiece? mysteryPiece;
 
             BaseChessBoard board = new BaseChessBoard(7, 7);
             var rook = new Rook(
@@ -177,7 +177,7 @@ namespace ChessAppTesting.Tests.BaseChessTests
 
             // First move
             moveDelta = (0, 2);
-            Assert.False(rook.TryRegularMove(
+            Assert.False(rook.TryMove(
                 moveDelta: moveDelta,
                 result: out _));
             Assert.Equal((3, 3), rook.Position);
@@ -191,7 +191,7 @@ namespace ChessAppTesting.Tests.BaseChessTests
 
             // second move
             moveDelta = (3, 0);
-            Assert.False(rook.TryRegularMove(
+            Assert.False(rook.TryMove(
                 moveDelta: moveDelta,
                 result: out _));
             Assert.Equal((3, 3), rook.Position);
@@ -205,7 +205,7 @@ namespace ChessAppTesting.Tests.BaseChessTests
 
             // third move
             moveDelta = (-3, 0);
-            Assert.False(rook.TryRegularMove(
+            Assert.False(rook.TryMove(
                 moveDelta: moveDelta,
                 result: out _));
             Assert.Equal((3, 3), rook.Position);
@@ -219,7 +219,7 @@ namespace ChessAppTesting.Tests.BaseChessTests
 
             // Fourth move
             moveDelta = (0, -3);
-            Assert.False(rook.TryRegularMove(
+            Assert.False(rook.TryMove(
                 moveDelta: moveDelta,
                 result: out _));
             Assert.Equal((3, 3), rook.Position);
@@ -238,7 +238,7 @@ namespace ChessAppTesting.Tests.BaseChessTests
             GameError error;
             MoveResult result;
             MoveDelta moveDelta;
-            ChessPiece? mysteryPiece;
+            IPiece? mysteryPiece;
 
             BaseChessBoard board = new BaseChessBoard(5, 5);
             var rook = new Rook(
@@ -264,7 +264,7 @@ namespace ChessAppTesting.Tests.BaseChessTests
 
             moveDelta = (3, 0);
             Assert.True(
-                rook.TryRegularMove(
+                rook.TryMove(
                     moveDelta: moveDelta,
                     result: out result),
                 result.Message);
@@ -280,7 +280,7 @@ namespace ChessAppTesting.Tests.BaseChessTests
 
             moveDelta = (0, 4);
             Assert.True(
-                rook.TryRegularMove(
+                rook.TryMove(
                     moveDelta: moveDelta,
                     result: out result),
                 result.Message);
@@ -301,7 +301,7 @@ namespace ChessAppTesting.Tests.BaseChessTests
             GameError error;
             MoveResult result;
             MoveDelta moveDelta;
-            ChessPiece? mysteryPiece;
+            IPiece? mysteryPiece;
 
             BaseChessBoard board = new BaseChessBoard(5, 5);
             var rook = new Rook(
@@ -327,7 +327,7 @@ namespace ChessAppTesting.Tests.BaseChessTests
 
             moveDelta = (-3, 0);
             Assert.False(
-                rook.TryRegularMove(
+                rook.TryMove(
                     moveDelta: moveDelta,
                     result: out result),
                 result.Message);
@@ -343,7 +343,7 @@ namespace ChessAppTesting.Tests.BaseChessTests
 
             moveDelta = (0, -2);
             Assert.False(
-                rook.TryRegularMove(
+                rook.TryMove(
                     moveDelta: moveDelta,
                     result: out result),
                 result.Message);

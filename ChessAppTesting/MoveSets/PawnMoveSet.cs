@@ -12,7 +12,6 @@ using ChessAppTesting.ChessBoards;
 
 namespace ChessAppTesting.MoveSets
 {
-    [method: SetsRequiredMembers]
     internal class PawnMoveSet : IMoveSet
     {
         // ==========================================
@@ -48,7 +47,7 @@ namespace ChessAppTesting.MoveSets
         // == Game Logic ============================
         // ==========================================
         public IEnumerable<Position> GetLegalMoves(
-            ChessPiece piece,
+            IPiece piece,
             Position pos,
             IBoardView board)
         {
@@ -68,7 +67,7 @@ namespace ChessAppTesting.MoveSets
         }
 
         public IEnumerable<Position> GetLegalAttacks(
-            ChessPiece piece,
+            IPiece piece,
             Position pos,
             IBoardView board)
         {
@@ -87,9 +86,9 @@ namespace ChessAppTesting.MoveSets
                 ];
         }
 
-        public bool IsLegalMove(ChessPiece piece, Move move, IBoardView board, out GameError error)
+        public bool IsLegalMove(IPiece piece, Move move, IBoardView board, out GameError error)
             => IsLegalMove(piece.Position, move.ToDelta(), piece.Color, board, out error);
-        public bool IsLegalMove(ChessPiece piece, MoveDelta moveDelta, IBoardView board, out GameError error)
+        public bool IsLegalMove(IPiece piece, MoveDelta moveDelta, IBoardView board, out GameError error)
             => IsLegalMove(piece.Position, moveDelta, piece.Color, board, out error);
         public bool IsLegalMove(
             Position startingPos,
@@ -122,10 +121,10 @@ namespace ChessAppTesting.MoveSets
             return legal;
         }
 
-        public bool IsLegalAttack(ChessPiece piece, MoveDelta moveDelta, IBoardView board, out GameError error)
+        public bool IsLegalAttack(IPiece piece, MoveDelta moveDelta, IBoardView board, out GameError error)
             => IsLegalAttack(piece.Position, moveDelta, piece.Color, board, out error);
 
-        public bool IsLegalAttack(ChessPiece piece, Move move, IBoardView board, out GameError error)
+        public bool IsLegalAttack(IPiece piece, Move move, IBoardView board, out GameError error)
             => IsLegalAttack(piece.Position, move.ToDelta(), piece.Color, board, out error);
 
         private bool IsLegalAttack(
@@ -215,13 +214,14 @@ namespace ChessAppTesting.MoveSets
         {
             if (!board.TryGetPieceAtPosition(
                 startingPos + moveDelta,
-                out IPiece? mysteryPiece))
+                out IPiece? mysteryPiece,
+                out GameError _))
             {
                 error = GameError.MoveConditionsNotMet;
                 return false;
             }
 
-            if (ownColor == mysteryPiece.GetColor())
+            if (ownColor == mysteryPiece.Color)
             {
                 error = GameError.CannotTakeOwnPiece;
                 return false;
@@ -250,8 +250,8 @@ namespace ChessAppTesting.MoveSets
                     position.Y == 1 ||
                     position.Y == 0,
                 TeamColor.Black =>
-                    position.Y == (board.GetHeight() - 1) ||
-                    position.Y == (board.GetWidth() - 2),
+                    position.Y == (board.Height - 1) ||
+                    position.Y == (board.Width - 2),
                 _ => false
             };
         }

@@ -1,5 +1,6 @@
 ﻿using ChessAppTesting.ChessBoards;
 using ChessAppTesting.Records;
+using ChessAppTesting.Pieces;
 using System;
 using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
@@ -30,11 +31,11 @@ namespace ChessAppTesting.GUI
         {
             // At the top  of the Board, print the column name
             Console.WriteLine("    A  B  C  D  E  F  G  H ");
-            for (int y = chessBoard.height - 1; y >= 0; y--)
+            for (int y = chessBoard.Height - 1; y >= 0; y--)
             {
                 // At the start of the Board print the row number
                 Console.Write($" {y + 1} ");
-                for (int x = 0; x < chessBoard.width; x++)
+                for (int x = 0; x < chessBoard.Width; x++)
                 {
                     bool isLightSquare = (x + y) % 2 == 0;
                     ConsoleColor bg_color = isLightSquare ? ConsoleColor.Gray : ConsoleColor.DarkGray;
@@ -63,10 +64,10 @@ namespace ChessAppTesting.GUI
             Console.WriteLine("    A  B  C  D  E  F  G  H ");
         }
 
-        public void DisplayPiece(Pieces.ChessPiece piece, ConsoleColor bg_color)
+        public void DisplayPiece(IPiece piece, ConsoleColor bg_color)
         {
             WriteColoredText(
-                $"[{GetPieceSymbol(piece.Type)}]",
+                $"[{GetPieceSymbol(piece.PieceType)}]",
                 fg: GetTeamTextColor(piece.Color),
                 bg: bg_color
             );
@@ -156,7 +157,7 @@ namespace ChessAppTesting.GUI
             }
         }
 
-        private bool TryParseAsCoordinates(string input, out (int x, int y) coordinates)
+        private static bool TryParseAsCoordinates(string input, out (int x, int y) coordinates)
         {
             coordinates = default;
 

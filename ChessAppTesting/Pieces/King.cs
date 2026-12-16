@@ -36,7 +36,7 @@ namespace ChessAppTesting.Pieces
             MoveDelta moveDelta = move.ToDelta();
             if (KingMoveSet.GetCastleMoves().Contains(moveDelta))
             {
-                if (!KingMoveSet.IsRookAvailable(this, moveDelta, ParentBoard, out ChessPiece? rook))
+                if (!KingMoveSet.IsRookAvailable(this, moveDelta, ParentBoard, out IPiece? rook))
                 {
                     result = new MoveResult(GameError.MoveConditionsNotMet, move);
                     return false;

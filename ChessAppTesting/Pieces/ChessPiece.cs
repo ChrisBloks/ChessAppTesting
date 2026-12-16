@@ -83,6 +83,11 @@ namespace ChessAppTesting.Pieces
             return false;
         }
 
+        public virtual bool TryMove(
+            MoveDelta moveDelta,
+            out MoveResult result)
+            => TryMove((Position, Position + moveDelta), out result);
+
         public List<Position> GetLegalMoves(
             Position position,
             IBoardView board)

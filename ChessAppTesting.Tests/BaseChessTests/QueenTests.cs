@@ -23,7 +23,7 @@ namespace ChessAppTesting.Tests.BaseChessTests
             Assert.True(
                 board.TryGetPieceAtPosition(
                     (0, 0),
-                        out ChessPiece? mystery_piece,
+                        out IPiece? mystery_piece,
                         out GameError error),
                     GameErrorExtensions.ToString(error));
             Assert.Equal(queen, mystery_piece);
@@ -47,7 +47,7 @@ namespace ChessAppTesting.Tests.BaseChessTests
             foreach(MoveDelta moveDelta in moves)
             {
                 Assert.True(
-                    queen.TryRegularMove(
+                    queen.TryMove(
                         moveDelta,
                         out result),
                     result.Message);
@@ -74,7 +74,7 @@ namespace ChessAppTesting.Tests.BaseChessTests
             MoveDelta[] blockedMoves = [(2, 2), (2, 0), (-3, -3), (0, -3), (-2, -2), (-3, 0), (-3, -3), (0, -2)];
             foreach (MoveDelta move in blockedMoves)
                 Assert.False(
-                    queen.TryRegularMove(
+                    queen.TryMove(
                         move,
                         out result),
                     result.Message);

@@ -58,7 +58,7 @@ namespace ChessAppTesting
         private bool TryHandleMove(MoveAction moveAction, out MoveResult result)
         {
             // Get the piece on the From location
-            if (!Board.TryGetPieceAtPosition(moveAction.Move.From, out ChessPiece? selectedPiece, out GameError error))
+            if (!Board.TryGetPieceAtPosition(moveAction.Move.From, out IPiece? selectedPiece, out GameError error))
             {
                 result = new MoveResult(error, moveAction);
                 return false;
@@ -71,14 +71,14 @@ namespace ChessAppTesting
             }
 
             // See if the To location is a valid move-to
-            if (!selectedPiece.IsLegalMove(moveAction.Move.To, out error))
+            if (!selectedPiece.IsLegalMove(moveAction.Move, Board, out error))
             {
                 result = new MoveResult(error, moveAction);
                 return false;
             }
 
             // update the game
-            return selectedPiece.TryRegularMove(moveAction.Move, out result);
+            return selectedPiece.TryMove(moveAction.Move, out result);
         }
 
         private void HandleQuitGame()

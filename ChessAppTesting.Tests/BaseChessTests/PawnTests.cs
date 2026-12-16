@@ -23,7 +23,7 @@ namespace ChessAppTesting.Tests.BaseChessTests
             Assert.True(
                 board.TryGetPieceAtPosition(
                     position: (0,1),
-                    piece: out ChessPiece? mystery_piece,
+                    piece: out IPiece? mystery_piece,
                     error: out error),
                 GameErrorExtensions.ToString(error));
             Assert.Equal(pawn, mystery_piece);
@@ -36,14 +36,14 @@ namespace ChessAppTesting.Tests.BaseChessTests
             BaseChessBoard board = new BaseChessBoard(5, 5);
 
             var pawn = new Pawn(board, TeamColor.White, (0, 1));
-            pawn.TryRegularMove(moveDelta: (0, 1), out _);
+            pawn.TryMove(moveDelta: (0, 1), out _);
 
 
             Assert.Equal((0, 2), pawn.Position);
             Assert.True(
                 board.TryGetPieceAtPosition(
                     position: pawn.Position,
-                    piece: out ChessPiece? mystery_piece,
+                    piece: out IPiece? mystery_piece,
                     error: out error),
                 GameErrorExtensions.ToString(error));
             Assert.Equal(pawn, mystery_piece);
@@ -56,14 +56,14 @@ namespace ChessAppTesting.Tests.BaseChessTests
             BaseChessBoard board = new BaseChessBoard(5, 5);
 
             var pawn = new Pawn(board, TeamColor.Black, (0, 4));
-            pawn.TryRegularMove(moveDelta: (0, -1), out _);
+            pawn.TryMove(moveDelta: (0, -1), out _);
 
 
             Assert.Equal((0, 3), pawn.Position);
             Assert.True(
                 board.TryGetPieceAtPosition(
                     position: pawn.Position,
-                    piece: out ChessPiece? mystery_piece,
+                    piece: out IPiece? mystery_piece,
                     error: out error),
                 GameErrorExtensions.ToString(error));
             Assert.Equal(pawn, mystery_piece);
@@ -78,14 +78,14 @@ namespace ChessAppTesting.Tests.BaseChessTests
 
             var pawn = new Pawn(board, TeamColor.White, (0, 1));
             Assert.True(
-                pawn.TryRegularMove((0, 2), out result),
+                pawn.TryMove((0, 2), out result),
                 result.Message);
 
             Assert.Equal((0, 3), pawn.Position);
             Assert.True(
                 board.TryGetPieceAtPosition(
                     position: pawn.Position,
-                    piece: out ChessPiece? mystery_piece,
+                    piece: out IPiece? mystery_piece,
                     error: out error),
                 GameErrorExtensions.ToString(error));
             Assert.Equal(pawn, mystery_piece);
@@ -100,14 +100,14 @@ namespace ChessAppTesting.Tests.BaseChessTests
 
             var pawn = new Pawn(board, TeamColor.Black, (0, 4));
             Assert.True(
-                pawn.TryRegularMove((0, -2), out result),
+                pawn.TryMove((0, -2), out result),
                 result.Message);
 
             Assert.Equal((0, 2), pawn.Position);
             Assert.True(
                 board.TryGetPieceAtPosition(
                     position: pawn.Position,
-                    piece: out ChessPiece? mystery_piece,
+                    piece: out IPiece? mystery_piece,
                     error: out error),
                 GameErrorExtensions.ToString(error)); 
             Assert.Equal(pawn, mystery_piece);
@@ -122,7 +122,7 @@ namespace ChessAppTesting.Tests.BaseChessTests
             var pawn = new Pawn(board, TeamColor.White, (0, 1));
             var other_pawn = new Pawn(board, TeamColor.White, (0, 2));
 
-            Assert.False(pawn.TryRegularMove(moveDelta: (0, 1), out _));
+            Assert.False(pawn.TryMove(moveDelta: (0, 1), out _));
             Assert.Equal(pawn.Position, (0, 1));
             Assert.Equal(other_pawn.Position, (0, 2));
         }
@@ -134,7 +134,7 @@ namespace ChessAppTesting.Tests.BaseChessTests
             var pawn = new Pawn(board, TeamColor.Black, (0, 4));
             var other_pawn = new Pawn(board, TeamColor.White, (0, 3));
 
-            Assert.False(pawn.TryRegularMove(moveDelta: (0, 1), out _));
+            Assert.False(pawn.TryMove(moveDelta: (0, 1), out _));
             Assert.Equal(pawn.Position, (0, 4));
             Assert.Equal(other_pawn.Position, (0, 3));
         }
@@ -144,14 +144,14 @@ namespace ChessAppTesting.Tests.BaseChessTests
         {
             MoveResult result;
             GameError error;
-            ChessPiece? mysteryPiece;
+            IPiece? mysteryPiece;
             BaseChessBoard board = new BaseChessBoard(2, 3);
             var pawn = new Pawn(board, TeamColor.White, (0, 0));
             new Pawn(board, TeamColor.Black, (1, 1));
             new Pawn(board, TeamColor.Black, (0, 2));
 
             Assert.True(
-                pawn.TryRegularMove(
+                pawn.TryMove(
                     moveDelta: (1, 1),
                     out result),
                 result.Message);
@@ -165,7 +165,7 @@ namespace ChessAppTesting.Tests.BaseChessTests
             Assert.Equal(pawn, mysteryPiece);
 
             Assert.True(
-                pawn.TryRegularMove(
+                pawn.TryMove(
                     moveDelta: (-1, 1),
                     out result),
                 result.Message);
@@ -184,14 +184,14 @@ namespace ChessAppTesting.Tests.BaseChessTests
         {
             MoveResult result;
             GameError error;
-            ChessPiece? mysteryPiece;
+            IPiece? mysteryPiece;
             BaseChessBoard board = new BaseChessBoard(2, 3);
             var pawn = new Pawn(board, TeamColor.Black, (0, 2));
             new Pawn(board, TeamColor.White, (1, 1));
             new Pawn(board, TeamColor.White, (0, 0));
 
             Assert.True(
-                pawn.TryRegularMove(
+                pawn.TryMove(
                     moveDelta: (1, -1),
                     out result),
                 result.Message);
@@ -205,7 +205,7 @@ namespace ChessAppTesting.Tests.BaseChessTests
             Assert.Equal(pawn, mysteryPiece);
 
             Assert.True(
-                pawn.TryRegularMove(
+                pawn.TryMove(
                     moveDelta: (-1, -1),
                     out result),
                 result.Message);
@@ -229,7 +229,7 @@ namespace ChessAppTesting.Tests.BaseChessTests
             var other_pawn = new Pawn(board, TeamColor.White, (1, 1));
 
             Assert.False(
-                pawn.TryRegularMove(
+                pawn.TryMove(
                     moveDelta: (1, 1),
                     out result),
                 result.Message);
@@ -237,7 +237,7 @@ namespace ChessAppTesting.Tests.BaseChessTests
             Assert.True(
                 board.TryGetPieceAtPosition(
                     position: (1,1),
-                    piece: out ChessPiece? mystery_piece,
+                    piece: out IPiece? mystery_piece,
                     error: out error),
                 GameErrorExtensions.ToString(error));
             Assert.Equal(other_pawn, mystery_piece);
@@ -253,7 +253,7 @@ namespace ChessAppTesting.Tests.BaseChessTests
             var other_pawn = new Pawn(board, TeamColor.Black, (1, 0));
 
             Assert.False(
-                pawn.TryRegularMove(
+                pawn.TryMove(
                     moveDelta: (1, -1),
                     out result
                 ), 
@@ -262,7 +262,7 @@ namespace ChessAppTesting.Tests.BaseChessTests
             Assert.True(
                 board.TryGetPieceAtPosition(
                     position: (1, 0),
-                    piece: out ChessPiece? mystery_piece,
+                    piece: out IPiece? mystery_piece,
                     error: out error),
                 GameErrorExtensions.ToString(error));
             Assert.Equal(other_pawn, mystery_piece);
