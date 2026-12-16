@@ -11,21 +11,33 @@ namespace ChessAppTesting.ChessBoards
 {
     public interface IBoardView
     {
-        int GetHeight();
-        int GetWidth();
-        IReadOnlyDictionary<PieceID, IPiece> GetPieces();
-        IReadOnlyDictionary<PieceID, IPiece> GetPieces(TeamColor color);
+        // ==========================================
+        // == Properties ============================
+        // ==========================================
+        int Height { get; }
+        int Width { get; }
+
+        // ==========================================
+        // == Board state Validation ================
+        // ==========================================
         bool PositionInBoard(Position p);
         bool IsPositionOccupied(Position p);
         bool IsPositionOccupiedUnsafe(Position p);
+        bool HasCastlingRights(TeamColor color);
+
+        // ==========================================
+        // == Piece logic ===========================
+        // ==========================================
+        IReadOnlyDictionary<PieceID, IPiece> GetPieces();
+        IReadOnlyDictionary<PieceID, IPiece> GetPieces(TeamColor color);
         bool TryGetPieceAtPosition(
             Position p,
             [NotNullWhen(true)] out IPiece? piece,
             out GameError error);
         IPiece GetPieceAtPositionUnsafe(Position p);
+        Position GetPiecePosition(PieceID ID);
         IEnumerable<IMoveSet> GetMoveSets(TeamColor color);
         Position? GetKingPosition(TeamColor color);
-        bool HasCastlingRights(TeamColor color);
         IEnumerable<IPiece> GetCastleRooks(TeamColor color);
     }
 }

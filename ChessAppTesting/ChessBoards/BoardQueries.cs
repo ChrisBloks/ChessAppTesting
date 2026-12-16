@@ -17,7 +17,7 @@ namespace ChessAppTesting.ChessBoards
                 foreach (IMoveSet moveSet in board.GetMoveSets(byColor))
                     foreach (Position attackPosition in moveSet.GetSquaresAttacking(target, board))
                         if (board.TryGetPieceAtPosition(attackPosition, out IPiece? piece, out _)
-                            && piece.GetColor() == byColor
+                            && piece.Color == byColor
                             && piece.HasMoveSet(moveSet))
                             return true;
                 return false;
@@ -26,10 +26,15 @@ namespace ChessAppTesting.ChessBoards
             public bool LeavesKingInCheck(Move move, TeamColor movingColor)
             {
                 IBoardView boardWithMove = new BoardWithMove(board, move);
+
+                if (boardWithMove.GetKingPosition(movingColor) is not Position kingPos)
+                    return false;
+
                 return boardWithMove.IsSquareAttacked(
-                        target: boardWithMove.GetKingPosition(movingColor),
+                        target: kingPos,
                         byColor: movingColor.GetOpp());
             }
+
         }
     }
 }

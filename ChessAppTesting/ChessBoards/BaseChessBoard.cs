@@ -10,6 +10,7 @@ using ChessAppTesting.Enums;
 using ChessAppTesting.Records;
 using ChessAppTesting.Structs;
 using ChessAppTesting.MoveSets;
+using ChessAppTesting.Tools.exceptions;
 using System.Drawing;
 
 namespace ChessAppTesting.ChessBoards
@@ -31,8 +32,8 @@ namespace ChessAppTesting.ChessBoards
         public ChessPiece? BlackKing { get; init; }
 
         // Squares
-        private int width;
-        private int height;
+        public int Width { get; init; }
+        public int Height { get; init; }
         private Square[,] Board { get; set; }
 
         // Game logic information
@@ -47,13 +48,13 @@ namespace ChessAppTesting.ChessBoards
         // == Constructors ==========================
         public BaseChessBoard(int max_x = 8, int max_y = 8)
         {
-            this.width = max_x;
-            this.height = max_y;
-            Board = new Square[this.width, this.height];
+            this.Width = max_x;
+            this.Height = max_y;
+            Board = new Square[this.Width, this.Height];
 
-            for (int x = 0; x < this.width; x++)
+            for (int x = 0; x < this.Width; x++)
             {
-                for (int y = 0; y < this.height; y++)
+                for (int y = 0; y < this.Height; y++)
                 {
                     Board[x, y] = new Square
                     {
@@ -67,10 +68,10 @@ namespace ChessAppTesting.ChessBoards
         // ==========================================
 
         public int GetHeight()
-            => this.height;
+            => this.Height;
 
         public int GetWidth()
-            => this.width;
+            => this.Width;
 
         public IReadOnlyDictionary<PieceID, IPiece> GetPieces()
             => Pieces;
@@ -91,9 +92,9 @@ namespace ChessAppTesting.ChessBoards
 
         public bool PositionInBoard(Position position)
             => position.X >= 0 &&
-                position.X < width &&
+                position.X < Width &&
                 position.Y >= 0 &&
-                position.Y < height;
+                position.Y < Height;
 
         public bool IsPositionOccupied(Position position)
         {
@@ -139,7 +140,7 @@ namespace ChessAppTesting.ChessBoards
         public IEnumerable<IMoveSet> GetMoveSets(TeamColor color)
             => Pieces
                 .Values
-                .SelectMany(p => p.GetMoveSets())
+                .SelectMany(p => p.PieceMoveSets)
                 .ToHashSet();
 
         public bool HasCastlingRights(TeamColor color)
@@ -180,7 +181,7 @@ namespace ChessAppTesting.ChessBoards
             if (IsPositionOccupiedUnsafe(move.To))
             {
                 PieceID takenPieceID = GetPieceIDAtPosition(move.To);
-                switch (Pieces[takenPieceID].GetColor())
+                switch (Pieces[takenPieceID].Color)
                 {
                     case TeamColor.White:
                         WhitePieces.Remove(takenPieceID);
@@ -323,7 +324,7 @@ namespace ChessAppTesting.ChessBoards
                     error = GameError.BoardCannotFindPieceID;
                     continue;
                 }
-                Position startPos = piece.GetPosition();
+                Position startPos = piece.Position;
                 foreach (Position targetPosition in piece.GetLegalMoves())
                 {
                     legalMoves.Add((pieceID, (startPos, targetPosition)));
@@ -401,8 +402,12 @@ namespace ChessAppTesting.ChessBoards
             => PieceLocations.TryGetValue(id, out pos);
         private Position GetPiecePosition(ChessPiece piece)
             => GetPiecePosition(piece.ID);
+
         public Position GetPiecePosition(PieceID id)
-            => PieceLocations[id];
+            => PieceLocations.TryGetValue(id, out Position pos)
+            ? pos
+            : throw new PieceNotOnBoardException(id);
+
         private void ClearPieceAtPosition(Position position)
             => Board[position.X, position.Y].ClearPiece();
         private void SetPieceAtPosition(PieceID pieceID, Position position)

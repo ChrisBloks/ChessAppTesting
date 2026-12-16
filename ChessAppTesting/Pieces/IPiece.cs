@@ -12,6 +12,16 @@ namespace ChessAppTesting.Pieces
     public interface IPiece
     {
         // ==========================================
+        // == Properties ============================
+        // ==========================================
+        BaseChessBoard ParentBoard { get; init; }
+        PieceID ID { get; init; }
+        TeamColor Color { get; init; }
+        PieceType PieceType { get; init; }
+        Position Position { get; }
+        HashSet<IMoveSet> PieceMoveSets { get; init; }
+
+        // ==========================================
         // == Game Logic ============================
         // ==========================================
         bool TryMove(Move move, out MoveResult result);
@@ -29,15 +39,6 @@ namespace ChessAppTesting.Pieces
         bool IsLegalMove(Move move, out GameError error);
         bool IsLegalAttack(Move move, out GameError error);
         bool CanAttack(Position pos);
-
-        // ==========================================
-        // == Getters ===============================
-        // ==========================================
-        PieceID GetID();
-        TeamColor GetColor();
-        PieceType GetPieceType();
-        Position GetPosition();
-        IEnumerable<IMoveSet> GetMoveSets();
     }
 
     public static class IPieceExtensions
@@ -45,7 +46,7 @@ namespace ChessAppTesting.Pieces
         extension(IPiece p1)
         {
             public MoveDelta GetDelta(IPiece p2)
-                => p1.GetPosition() - p2.GetPosition();
+                => p1.Position - p2.Position;
         }
     }
 }

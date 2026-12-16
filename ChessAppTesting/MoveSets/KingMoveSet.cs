@@ -14,6 +14,11 @@ namespace ChessAppTesting.MoveSets
 {
     internal class KingMoveSet : IMoveSet
     {
+
+        // ==========================================
+        // == Static Properties =====================
+        // ==========================================
+
         private static readonly MoveDelta[] stepMoves = [(0,1), (1,1), (1,0), (1,-1), (0, -1), (-1, -1), (-1, 0), (-1, 1)];
         private static readonly MoveDelta[] castleMoves = [(-2, 0), (2, 0)];
         private static readonly MoveDelta[] allMoves = [.. stepMoves, ..castleMoves];
@@ -22,13 +27,13 @@ namespace ChessAppTesting.MoveSets
         // == IMoveSet methods ======================
         // ==========================================
         public IEnumerable<Position> GetLegalAttacks(
-            ChessPiece piece,
+            IPiece piece,
             Position pos,
             IBoardView board)
             => GetLegalMoves(piece, pos, board);
 
         public IEnumerable<Position> GetLegalMoves(
-            ChessPiece piece, 
+            IPiece piece, 
             Position pos,
             IBoardView board)
         {
@@ -44,28 +49,28 @@ namespace ChessAppTesting.MoveSets
         }
 
         public bool IsLegalMove(
-            ChessPiece piece, 
+            IPiece piece, 
             MoveDelta moveDelta, 
             IBoardView board, 
             out GameError error)
             => IsLegalMove(piece, (piece.Position, piece.Position + moveDelta), moveDelta, board, out error);
 
         public bool IsLegalMove(
-            ChessPiece piece, 
+            IPiece piece, 
             Move move,
             IBoardView board, 
             out GameError error)
             => IsLegalMove(piece, move, move.ToDelta(), board, out error);
 
         public bool IsLegalAttack(
-            ChessPiece piece, 
+            IPiece piece, 
             MoveDelta moveDelta,
             IBoardView board, 
             out GameError error)
             => IsLegalMove(piece, moveDelta, board, out error);
 
         public bool IsLegalAttack(
-            ChessPiece piece, 
+            IPiece piece, 
             Move move,
             IBoardView board, 
             out GameError error)
@@ -96,7 +101,7 @@ namespace ChessAppTesting.MoveSets
             
             if (castleMoves.Contains(moveDelta))
             {
-                if (!board.HasCastlingRights(king.GetColor()))
+                if (!board.HasCastlingRights(king.Color))
                 {
                     error = GameError.MoveConditionsNotMet;
                     return false;
@@ -106,7 +111,7 @@ namespace ChessAppTesting.MoveSets
                     error = GameError.MovePathBlocked;
                     return false;
                 }
-                if (!CanKingMoveOnto(king, (king.GetPosition(), movedOverPos.Value), board, out error)
+                if (!CanKingMoveOnto(king, (king.Position, movedOverPos.Value), board, out error)
                    || !CanKingMoveOnto(king, move, board, out error))
                     return false;
                 if (!IsRookAvailable(king, moveDelta, board, out _))
@@ -126,7 +131,7 @@ namespace ChessAppTesting.MoveSets
             IBoardView board,
             [NotNullWhen(true)] out IPiece? rook)
         {
-            IEnumerable<IPiece> castlingRooks = board.GetCastleRooks(king.GetColor()); 
+            IEnumerable<IPiece> castlingRooks = board.GetCastleRooks(king.Color); 
 
             foreach (IPiece potentialRook in castlingRooks)
                 if (potentialRook.GetDelta(king).Direction() == castleMove.Direction())
@@ -153,14 +158,14 @@ namespace ChessAppTesting.MoveSets
 
             // Not blocked
             if (board.TryGetPieceAtPosition(move.To, out IPiece? otherPiece, out error)
-                && king.GetColor() == otherPiece.GetColor())
+                && king.Color == otherPiece.Color)
             {
                 error = GameError.CannotTakeOwnPiece;
                 return false;
             }
 
             // Not hit by enemy
-            if (board.IsSquareAttacked(move.To, king.GetColor().GetOpp()))
+            if (board.IsSquareAttacked(move.To, king.Color.GetOpp()))
             {
                 error = GameError.MoveLeavesKingInCheck;
                 return false;
@@ -177,10 +182,10 @@ namespace ChessAppTesting.MoveSets
             switch (moveDelta)
             {
                 case (-2, 0): // Queenside castle
-                    movedOverPos = king.GetPosition() + (-1, 0);
+                    movedOverPos = king.Position + (-1, 0);
                     return true;
                 case (2, 0): // Kingside castle
-                    movedOverPos = king.GetPosition() + (1, 0);
+                    movedOverPos = king.Position + (1, 0);
                     return true;
                 default:
                     movedOverPos = null;

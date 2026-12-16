@@ -11,35 +11,35 @@ namespace ChessAppTesting.MoveSets
     public interface IMoveSet
     {
         public abstract IEnumerable<Position> GetLegalMoves(
-            ChessPiece piece,
+            IPiece piece,
             Position pos,
             IBoardView board);
 
         public abstract IEnumerable<Position> GetLegalAttacks(
-            ChessPiece piece,
+            IPiece piece,
             Position pos,
             IBoardView board);
 
         public abstract bool IsLegalMove(
-            ChessPiece piece,
+            IPiece piece,
             MoveDelta moveDelta,
             IBoardView board,
             out GameError error);
 
         public abstract bool IsLegalMove(
-            ChessPiece piece,
+            IPiece piece,
             Move move,
             IBoardView board,
             out GameError error);
 
         public abstract bool IsLegalAttack(
-            ChessPiece piece,
+            IPiece piece,
             MoveDelta moveDelta,
             IBoardView board,
             out GameError error);
 
         public abstract bool IsLegalAttack(
-            ChessPiece piece,
+            IPiece piece,
             Move move,
             IBoardView board,
             out GameError error);

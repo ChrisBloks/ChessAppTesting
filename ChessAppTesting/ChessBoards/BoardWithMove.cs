@@ -2,9 +2,11 @@
 using ChessAppTesting.MoveSets;
 using ChessAppTesting.Pieces;
 using ChessAppTesting.Structs;
+using ChessAppTesting.Tools.exceptions;
 using System;
 using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
+using System.Drawing;
 using System.Text;
 using static System.Runtime.InteropServices.JavaScript.JSType;
 
@@ -16,6 +18,8 @@ namespace ChessAppTesting.ChessBoards
         // == Properties ============================
         // ==========================================
         private readonly IBoardView inner;
+        public int Height => inner.Height;
+        public int Width => inner.Width;
         private readonly Move move;
         private readonly IPiece movingPiece;
         private readonly IPiece? killedPiece;
@@ -34,30 +38,8 @@ namespace ChessAppTesting.ChessBoards
         // ==========================================
         // == IBoardView Methods ====================
         // ==========================================
-        public int GetHeight()
-            => inner.GetHeight();
-
-        public int GetWidth()
-            => inner.GetWidth();
-
         public bool PositionInBoard(Position p)
             => inner.PositionInBoard(p);
-        public IReadOnlyDictionary<PieceID, IPiece> GetPieces()
-        {
-            var pieceDict = new Dictionary<PieceID, IPiece>(inner.GetPieces());
-            if (killedPiece != null)
-                pieceDict.Remove(killedPiece.GetID());
-            return pieceDict;
-        }
-
-        public IReadOnlyDictionary<PieceID, IPiece> GetPieces(TeamColor color)
-        {
-            var pieceDict = new Dictionary<PieceID, IPiece>(inner.GetPieces(color));
-            if (killedPiece != null && killedPiece.GetColor() == color)
-                pieceDict.Remove(killedPiece.GetID());
-            return pieceDict;
-        }
-
 
         public bool IsPositionOccupied(Position p)
         {
@@ -71,6 +53,28 @@ namespace ChessAppTesting.ChessBoards
             if (p == move.From) return false;
             if (p == move.To) return true;
             return inner.IsPositionOccupiedUnsafe(p);
+        }
+        public bool HasCastlingRights(TeamColor color)
+        {
+            if (movingPiece.PieceType == PieceType.King
+                && movingPiece.Color == color) return false;
+            return inner.HasCastlingRights(color);
+        }
+
+        public IReadOnlyDictionary<PieceID, IPiece> GetPieces()
+        {
+            var pieceDict = new Dictionary<PieceID, IPiece>(inner.GetPieces());
+            if (killedPiece != null)
+                pieceDict.Remove(killedPiece.ID);
+            return pieceDict;
+        }
+
+        public IReadOnlyDictionary<PieceID, IPiece> GetPieces(TeamColor color)
+        {
+            var pieceDict = new Dictionary<PieceID, IPiece>(inner.GetPieces(color));
+            if (killedPiece != null && killedPiece.Color == color)
+                pieceDict.Remove(killedPiece.ID);
+            return pieceDict;
         }
 
         public bool TryGetPieceAtPosition(
@@ -90,27 +94,30 @@ namespace ChessAppTesting.ChessBoards
             return inner.GetPieceAtPositionUnsafe(p);
         }
 
+        public Position GetPiecePosition(PieceID ID)
+        {
+            if (ID == movingPiece.ID)
+                return move.To;
+            if (killedPiece != null
+                && ID == killedPiece.ID)
+                throw new PieceNotOnBoardException(ID);
+            else
+                return inner.GetPiecePosition(ID);
+        }
 
         public IEnumerable<IMoveSet> GetMoveSets(TeamColor color)
             => inner.GetMoveSets(color);
 
         public Position? GetKingPosition(TeamColor color)
-            => movingPiece.GetPieceType() == PieceType.King
-            && movingPiece.GetColor() == color
+            => movingPiece.PieceType == PieceType.King
+            && movingPiece.Color == color
                 ? move.To
                 : inner.GetKingPosition(color);
-
-        public bool HasCastlingRights(TeamColor color)
-        {
-            if (movingPiece.GetPieceType() == PieceType.King
-                && movingPiece.GetColor() == color) return false;
-            return inner.HasCastlingRights(color);
-        }
 
         public IEnumerable<IPiece> GetCastleRooks(TeamColor color)
         {
             IEnumerable<IPiece> rookList = inner.GetCastleRooks(color);
-            if (movingPiece.GetColor() == color
+            if (movingPiece.Color == color
                 && rookList.Contains(movingPiece))
                 return rookList.Where(p => p != movingPiece);
             return rookList;

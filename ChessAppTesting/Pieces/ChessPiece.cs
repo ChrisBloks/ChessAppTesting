@@ -20,31 +20,32 @@ namespace ChessAppTesting.Pieces
         // == Static Properties ============================
         public static int PieceCount { get; private set; } = 0;
 
+        // ==========================================
         // == Properties ============================
-        internal readonly BaseChessBoard ParentBoard;
-        internal readonly PieceID ID;
-        internal readonly TeamColor Color;
-        internal readonly PieceType Type;
-        internal Position Position => ParentBoard.GetPiecePosition(ID);
-
-        // == Game Logic ============================
-        internal List<IMoveSet> PieceMoveSets { get; init; }
-
+        // ==========================================
+        public BaseChessBoard ParentBoard { get; init; }
+        public PieceID ID { get; init; }
+        public TeamColor Color { get; init; }
+        public PieceType PieceType { get; init; }
+        public Position Position => ParentBoard.GetPiecePosition(ID);
+        public HashSet<IMoveSet> PieceMoveSets { get; init; }
         public bool hasMoved = false;
 
+        // ==========================================
         // == Constructors ==========================
+        // ==========================================
         [SetsRequiredMembers]
         public ChessPiece(
             BaseChessBoard parentBoard,
             TeamColor color,
             PieceType pieceType,
-            List<IMoveSet> moveSets,
+            IEnumerable<IMoveSet> moveSets,
             Position position)
         {
             ID = new PieceID(color, pieceType, PieceCount);
             ParentBoard = parentBoard;
             Color = color;
-            Type = pieceType;
+            PieceType = pieceType;
             if (!parentBoard.TryAddPieceAtPosition(
                 piece: this,
                 position: position,
@@ -52,7 +53,7 @@ namespace ChessAppTesting.Pieces
             {
                 throw new InvalidOperationException($"Failed to add piece {ID} to location {position}");
             }
-            PieceMoveSets = moveSets;
+            PieceMoveSets = [.. moveSets];
             PieceCount++;
         }
 
@@ -87,7 +88,7 @@ namespace ChessAppTesting.Pieces
             IBoardView board)
         {
             return [.. PieceMoveSets
-                    .ConvertAll(moveSet => moveSet.GetLegalMoves(this, position, board))
+                    .Select(moveSet => moveSet.GetLegalMoves(this, position, board))
                     .SelectMany(moves => moves)];
         }
 
@@ -96,7 +97,7 @@ namespace ChessAppTesting.Pieces
             IBoardView board)
         {
             return [..PieceMoveSets
-                    .ConvertAll(moveSet => moveSet.GetLegalAttacks(this, position, board))
+                    .Select(moveSet => moveSet.GetLegalAttacks(this, position, board))
                     .SelectMany(moves => moves)];
         }
 
@@ -137,7 +138,8 @@ namespace ChessAppTesting.Pieces
             => IsLegalMove(move, ParentBoard, out error);
         public bool IsLegalAttack(Move move, out GameError error)
             => IsLegalAttack(move, ParentBoard, out error);
-
+        public bool CanAttack(Position pos)
+            => IsLegalAttack((this.Position, pos), ParentBoard, out _);
         // ==========================================
         // == Getters ===============================
         // ==========================================
@@ -146,7 +148,7 @@ namespace ChessAppTesting.Pieces
         public TeamColor GetColor()
             => this.Color;
         public PieceType GetPieceType()
-            => this.Type;
+            => this.PieceType;
         public Position GetPosition()
             => this.Position;
         public bool HasMoveSet(IMoveSet moveset)
