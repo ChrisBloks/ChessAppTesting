@@ -25,7 +25,7 @@ namespace ChessAppTesting.ChessBoards
 
             public bool LeavesKingInCheck(Move move, TeamColor movingColor)
             {
-                IBoardView boardWithMove = new BoardWithMove(board, move);
+                BoardWithMove boardWithMove = new(board, move);
 
                 if (boardWithMove.GetKingPosition(movingColor) is not Position kingPos)
                     return false;

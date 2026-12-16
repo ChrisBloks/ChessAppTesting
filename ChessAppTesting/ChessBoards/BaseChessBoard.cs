@@ -20,7 +20,9 @@ namespace ChessAppTesting.ChessBoards
     // Class to represent the chessboard
     public class BaseChessBoard : IBoardView
     {
+        // ==========================================
         // == Properties ============================
+        // ==========================================
         // Pieces
         public Dictionary<PieceID, IPiece> Pieces { get; set; } = [];
         private Dictionary<PieceID, Position> PieceLocations { get; set; } = [];
@@ -45,7 +47,9 @@ namespace ChessAppTesting.ChessBoards
         private List<(IPiece piece, Move move)> MoveHistory { get; set; } = new();
         private HashSet<IMoveSet>? ActiveMovesets { get; set; } = null;
 
+        // ==========================================
         // == Constructors ==========================
+        // ==========================================
         public BaseChessBoard(int max_x = 8, int max_y = 8)
         {
             this.Width = max_x;

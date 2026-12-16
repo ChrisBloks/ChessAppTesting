@@ -31,7 +31,10 @@ namespace ChessAppTesting.ChessBoards
         {
             this.inner = inner;
             this.move = move;
-            inner.TryGetPieceAtPosition(move.From, out movingPiece!, out GameError error);
+            if(!inner.PositionInBoard(move.To))
+                throw new InvalidOperationException($"BoardWithMove cannot handle moves off the board (move: {move})");
+            if (!inner.TryGetPieceAtPosition(move.From, out movingPiece!, out GameError error))
+                throw new InvalidOperationException(error.ToString());
             inner.TryGetPieceAtPosition(move.From, out killedPiece, out error);
         }
 

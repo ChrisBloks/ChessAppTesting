@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Runtime.CompilerServices;
 using System.Security.Cryptography;
 using System.Text;
 
@@ -16,5 +17,8 @@ namespace ChessAppTesting.Structs
 
         public static implicit operator Move((Position from, Position to) A)
             => new(A.from, A.to);
+
+        public override string ToString()
+            => $"{From}, {To}";
     }
 }

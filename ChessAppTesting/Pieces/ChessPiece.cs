@@ -51,7 +51,7 @@ namespace ChessAppTesting.Pieces
                 position: position,
                 error: out _))
             {
-                throw new InvalidOperationException($"Failed to add piece {ID} to location {position}");
+                throw new InvalidOperationException($"Failed to add piece {ID.toString()} to location {position}");
             }
             PieceMoveSets = [.. moveSets];
             PieceCount++;

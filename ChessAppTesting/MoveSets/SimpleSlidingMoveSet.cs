@@ -204,6 +204,8 @@ namespace ChessAppTesting.MoveSets
         public IEnumerable<Position> GetSquaresAttacking(Position targetPos, IBoardView board)
         {
             List<Position> legalMoves = [];
+            // Search should terminate on finding the board edge
+            // In case detecting board edge fails, set a max iteration
             int maxDist = Math.Max(board.Width, board.Height);
 
             foreach (MoveDelta dir in _directions)
