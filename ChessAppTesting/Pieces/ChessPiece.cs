@@ -72,6 +72,15 @@ namespace ChessAppTesting.Pieces
                 result = new MoveResult(error, move);
                 return false;
             }
+
+            // Check if this move leaves the king in check
+            if (ParentBoard.LeavesKingInCheck(move, Color))
+            {
+                result = new MoveResult(GameError.MoveLeavesKingInCheck, move);
+                return false;
+            }
+            
+
             if (ParentBoard.TryHandleMovePiece(
                 moving_piece: this,
                 move: move,

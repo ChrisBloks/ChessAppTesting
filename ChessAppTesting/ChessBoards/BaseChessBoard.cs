@@ -169,7 +169,6 @@ namespace ChessAppTesting.ChessBoards
         // ==========================================
         // == Mutation Methods ======================
         // ==========================================
-
         public bool TryHandleMovePiece(
             IPiece moving_piece,
             Move move,
