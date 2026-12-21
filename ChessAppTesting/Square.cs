@@ -1,8 +1,8 @@
-﻿using ChessAppTesting.Pieces;
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Text;
 using System.Diagnostics.CodeAnalysis;
+using ChessAppTesting.Structs;
 
 namespace ChessAppTesting
 {

@@ -5,14 +5,12 @@ using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
 using System.Text;
 
-namespace ChessAppTesting.Pieces
+namespace ChessAppTesting.Structs
 {
     // Class to represent a unique identifier for each chess piece
-    public class PieceID
+    public readonly record struct PieceID(string ID)
     {
         // == Properties ============================
-        public required string ID { get; set; }
-
         // Static property to represent an empty piece ID
         public static readonly PieceID Empty = new() { ID = "Empty" };
 
@@ -20,13 +18,11 @@ namespace ChessAppTesting.Pieces
         // == Constructors ==========================
         [SetsRequiredMembers]
         public PieceID(TeamColor color, PieceType pieceType, int pieceCount)
+            : this(Utils.toPieceID(color) + Utils.toPieceID(pieceType) + Utils.toPieceID(pieceCount))
         {
-            string id = Utils.toPieceID(color) + Utils.toPieceID(pieceType) + Utils.toPieceID(pieceCount);
-            //ID = Convert.ToInt32(id, 2);
-            ID = id;
-        }
+        } 
 
-        private PieceID() { } // Private constructor for the Empty property
+        public PieceID() :this("Empty") { } // Parameterles constructor for the Empty property
 
         // == Methods ===============================
         public static PieceID CreateID(TeamColor color, PieceType pieceType, int pieceCount)
