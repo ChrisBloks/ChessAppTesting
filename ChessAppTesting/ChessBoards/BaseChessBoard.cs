@@ -30,8 +30,8 @@ namespace ChessAppTesting.ChessBoards
         public HashSet<PieceID> BlackPieces { get; set; } = [];
         public HashSet<PieceID> WhiteCastleRooks = [];
         public HashSet<PieceID> BlackCastleRooks = [];
-        public ChessPiece? WhiteKing { get; init; }
-        public ChessPiece? BlackKing { get; init; }
+        public ChessPiece? WhiteKing { get; set; }
+        public ChessPiece? BlackKing { get; set; }
 
         // Squares
         public int Width { get; init; }
@@ -144,6 +144,7 @@ namespace ChessAppTesting.ChessBoards
         public IEnumerable<IMoveSet> GetMoveSets(TeamColor color)
             => Pieces
                 .Values
+                .Where(p => p.Color == color)
                 .SelectMany(p => p.PieceMoveSets)
                 .ToHashSet();
 
@@ -257,11 +258,15 @@ namespace ChessAppTesting.ChessBoards
                     WhitePieces.Add(piece.ID);
                     if (piece.GetPieceType() == PieceType.Rook)
                         WhiteCastleRooks.Add(piece.ID);
+                    else if (piece.GetPieceType() == PieceType.King)
+                        WhiteKing = piece;
                     break;
                 case TeamColor.Black:
                     BlackPieces.Add(piece.ID);
                     if (piece.GetPieceType() == PieceType.Rook)
                         BlackCastleRooks.Add(piece.ID);
+                    else if (piece.GetPieceType() == PieceType.King)
+                        BlackKing = piece;
                     break;
                 default:
                     break;

@@ -83,7 +83,16 @@ namespace ChessAppTesting.Tests.BaseChessTests
                 Assert.False(actual, $"Expected ({new Position(xPos, yPos)}) NOT to be attacked by White");
         }
 
-
+        [Theory]
+        [InlineData("b1", "a2")]
+        [InlineData("c2", "c3")]
+        [InlineData("c2", "c4")]
+        public void LeavesWhiteKingInCheck(string fromPosition, string toPosition)
+        {
+            BaseChessBoard board = CreateTestBoard();
+            Assert.True(board.LeavesKingInCheck((fromPosition, toPosition), TeamColor.White),
+                $"Move {fromPosition} to {toPosition} did not register as leaving the king in check");
+        }
 
     }
 }

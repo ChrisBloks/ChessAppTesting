@@ -4,6 +4,7 @@ using ChessAppTesting.Factories;
 using ChessAppTesting.Structs;
 using System;
 using System.Collections.Generic;
+using System.Runtime.Intrinsics.X86;
 using System.Text;
 
 namespace ChessAppTesting.Tests.BaseChessTests
@@ -61,13 +62,23 @@ namespace ChessAppTesting.Tests.BaseChessTests
             Assert.Throws<InvalidOperationException>(() => new BoardWithMove(board, move));
         }
 
-        // is attacked in new position
-        //[Theory]
-        //[InlineData("f3", (0,1))]
-        //public void BoardWithMove_PieceIsAttackedInNewPosition(string coords, (int, int) moveDelta)
-        //{
+        [Fact]
+        public void BoardWithMove_WhiteTakesPieceAndIsAttacked()
+        {
+            // 8/8/8/8/8/r1b5/8/1N6 w - - 1 1
+            BaseChessBoard board = new();
+            (PieceType, TeamColor, Position)[] pieceInfos =
+                [(PieceType.Rook, TeamColor.Black, "A3"),
+                 (PieceType.Bishop, TeamColor.Black, "C3"),
+                 (PieceType.Knight, TeamColor.White, "B1")];
+            foreach (var pieceInfo in pieceInfos)
+                PieceFactory.Create(board, pieceInfo);
 
-        //}
+            Assert.False(board.IsSquareAttacked("B1", TeamColor.Black),
+                "B1 is incorrectly registered as attacked by black");
+            BoardWithMove hypBoard = new(board, ("B1", "C3"));
+            Assert.True(hypBoard.IsSquareAttacked("C3", TeamColor.Black));
+        }
 
 
     }
