@@ -10,6 +10,9 @@ namespace ChessAppTesting.Factories
 {
     public static class PieceFactory
     {
+        // ==========================================
+        // == Main Method ===========================
+        // ==========================================
         public static ChessPiece Create(BaseChessBoard board, PieceType type, TeamColor color, Position position)
             => type switch
             {
@@ -22,6 +25,9 @@ namespace ChessAppTesting.Factories
                 _ => throw new ArgumentOutOfRangeException(nameof(type))
             };
 
+        // ==========================================
+        // == Helper Method =========================
+        // ==========================================
         public static ChessPiece Create(BaseChessBoard board, (PieceType t, TeamColor c, Position p) pieceInfo)
             => Create(board, pieceInfo.t, pieceInfo.c, pieceInfo.p);
     }

@@ -15,17 +15,28 @@ namespace ChessAppTesting
     internal class BaseGameManager
     {
         internal bool quit_game { get; set; } = false;
-        internal required BaseChessBoard Board { get; set; }
+        internal required BaseChessBoard Board { get; init; }
 
         internal TeamColor current_player = TeamColor.White;
 
+        // ==========================================
         // == Constructors ==========================
+        // ==========================================
+        [SetsRequiredMembers]
+        public BaseGameManager(int width, int heigth)
+        {
+            Board = new BaseChessBoard(width, heigth);
+        }
+
         [SetsRequiredMembers]
         public BaseGameManager(BaseChessBoard board)
         {
             Board = board;
         }
 
+        // ==========================================
+        // == Methods ===============================
+        // ==========================================
         public bool TryHandleUserCommand(PlayerAction command, out IActionResult result)
         { 
             bool success;

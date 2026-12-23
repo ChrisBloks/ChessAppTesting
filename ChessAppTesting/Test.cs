@@ -70,8 +70,8 @@ namespace ChessAppTesting
         {
             IActionResult actionResult;
             error = string.Empty;
-            BaseGameManager gm = new BaseGameManager(board);
-            Records.PlayerAction? userCommand = null;
+            BaseGameManager gm = new(board);
+            PlayerAction? userCommand;
             for (int i = 0; i <= i_max; i++)
             {
                 userCommand = gui.Display(board);
@@ -93,7 +93,7 @@ namespace ChessAppTesting
             out string? error)
         {
             error = string.Empty;
-            BaseGameManager gm = new BaseGameManager(board);
+            BaseGameManager gm = new(board);
             ConsoleDebugGui gui = ConsoleDebugGui.Instance;
 
             List<PlayerAction> cmds = [];
